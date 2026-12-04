@@ -1,0 +1,1178 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0b1433">
+<title>Otogar Empire</title>
+<link rel="icon" type="image/png" sizes="192x192" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="manifest" href="manifest.json">
+<style>
+:root{--mor:#6a3fe0;--mor2:#2b1a6b;--sari:#ffd23f;--yesil:#3fc35a;--kirmizi:#ef4b4b;--kart:#fff;--zemin:#f3eeff}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+html,body{margin:0;height:100%;overflow:hidden;background:#1d1640;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;touch-action:none;color:#241a4a}
+input,select{-webkit-user-select:auto;user-select:auto;font:inherit}
+#c3d{position:fixed;inset:0;width:100%;height:100%;display:block}
+#ov{position:fixed;inset:0;pointer-events:none;z-index:5;overflow:hidden}
+.ovb{position:absolute;transform:translate(-50%,-100%);pointer-events:auto;white-space:nowrap;font-weight:800;font-size:12px;color:#fff;padding:4px 8px 4px 6px;border-radius:14px;border:2px solid #2b1a6b;background:linear-gradient(#8a5cff,#6a3fe0);box-shadow:0 3px 0 #2b1a6b;text-shadow:0 1px 0 #0007;cursor:pointer}
+.ovb.ok{background:linear-gradient(#6ee27f,#2fa84a);border-color:#155a25;box-shadow:0 3px 0 #155a25}
+.ovb.no{opacity:.82;filter:saturate(.6)}
+.ovb.badge{font-size:11px;padding:2px 6px;background:rgba(30,20,70,.75);border-color:#fff3;box-shadow:none}
+.ovb.badge.up{background:linear-gradient(#6ee27f,#2fa84a);border-color:#155a25}
+.ovb:after{content:"";position:absolute;left:50%;bottom:-7px;margin-left:-5px;border:5px solid transparent;border-top-color:#2b1a6b}
+.ovb.badge:after{display:none}
+.pop{position:fixed;z-index:6;pointer-events:none;font-weight:900;font-size:17px;color:#fff;background:linear-gradient(#6ee27f,#2fa84a);border:2px solid #155a25;border-radius:16px;padding:3px 10px;transform:translate(-50%,-100%);animation:popUp 1.6s ease-out forwards;text-shadow:0 2px 0 #0006;white-space:nowrap}
+.pop.red{background:linear-gradient(#ff8a7a,#d63a2b);border-color:#7a1a12}
+@keyframes popUp{0%{opacity:0;margin-top:10px}15%{opacity:1;margin-top:0}80%{opacity:1}100%{opacity:0;margin-top:-50px}}
+.top{position:fixed;top:calc(env(safe-area-inset-top) + 8px);left:8px;right:8px;display:flex;gap:6px;align-items:center;z-index:10}
+.ib{width:42px;height:42px;flex:none;border-radius:50%;border:3px solid var(--mor2);background:linear-gradient(#9b7bff,#6a3fe0);font-size:20px;color:#fff;box-shadow:0 3px 0 var(--mor2);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.pill{flex:1;min-width:0;height:36px;background:rgba(20,12,55,.62);border-radius:20px;color:#fff;font-weight:900;font-size:15px;display:flex;align-items:center;gap:4px;padding:0 10px 0 4px;text-shadow:0 2px 0 #0008;overflow:hidden;white-space:nowrap;cursor:pointer}
+.pill .pic{font-size:20px;width:26px;text-align:center;flex:none}
+.pill.money{flex:1.4}
+.stage{position:fixed;top:calc(env(safe-area-inset-top) + 56px);left:8px;right:8px;height:38px;display:flex;align-items:center;gap:6px;z-index:10}
+.clip{width:40px;height:40px;flex:none;border-radius:10px;background:linear-gradient(#5ea8ff,#2f6fe0);border:3px solid #173d86;display:flex;align-items:center;justify-content:center;font-size:20px;cursor:pointer}
+.sbar{flex:1;height:28px;border-radius:14px;background:#2a2150;border:3px solid #120c2e;position:relative;overflow:hidden;cursor:pointer}
+.sfill{position:absolute;left:0;top:0;bottom:0;width:0;background:repeating-linear-gradient(135deg,#ffd23f 0 12px,#ffbf1f 12px 24px);transition:width .4s}
+.stxt{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900;font-size:13px;text-shadow:0 2px 0 #000a;white-space:nowrap;overflow:hidden;padding:0 6px}
+.chest{width:42px;height:38px;flex:none;border-radius:10px;border:3px solid #3a3f55;background:linear-gradient(#c8cfdd,#8a93a8);font-size:20px;padding:0;cursor:pointer}
+.chest.ready{background:linear-gradient(#ffe066,#ffae00);border-color:#8a5a00;animation:pulse 1s infinite}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
+.hint{position:fixed;top:calc(env(safe-area-inset-top) + 100px);left:50%;transform:translateX(-50%);z-index:9;background:#fff3e6;border:3px solid #2b1a6b;border-radius:14px;padding:6px 12px 4px;font-weight:800;font-size:13px;text-align:center;max-width:78vw;box-shadow:0 4px 0 #2b1a6b55;cursor:pointer}
+.hint .hb{margin-top:4px;height:16px;border-radius:8px;background:#1c3b12;position:relative;overflow:hidden}
+.hint .hb i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(#8ff07f,#3fc35a)}
+.hint .hb b{position:absolute;inset:0;font-size:11px;color:#fff;display:flex;align-items:center;justify-content:center;text-shadow:0 1px 0 #000}
+.side{position:fixed;right:8px;top:calc(env(safe-area-inset-top) + 160px);z-index:9;display:flex;flex-direction:column;gap:6px;align-items:flex-end}
+.chip{background:rgba(20,12,55,.65);color:#fff;font-weight:800;font-size:12px;border-radius:12px;padding:4px 8px;white-space:nowrap;cursor:pointer}
+.loc{position:fixed;left:10px;bottom:calc(env(safe-area-inset-bottom) + 150px);z-index:10;width:52px;height:52px;border-radius:14px;font-size:24px}
+.boostw{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 80px);z-index:10;display:flex;flex-direction:column;align-items:center}
+.btime{background:#2a2150;color:#fff;font-weight:900;font-size:13px;padding:2px 10px;border-radius:10px 10px 0 0}
+.boost{border:3px solid var(--mor2);border-radius:16px;background:linear-gradient(#9b7bff,#6a3fe0);box-shadow:0 4px 0 var(--mor2);color:#ffe14d;font-weight:900;font-size:18px;padding:6px 18px;text-shadow:0 2px 0 #0008;cursor:pointer;white-space:nowrap}
+.boost small{display:block;color:#fff;font-size:12px}
+.boost.on{background:linear-gradient(#6ee27f,#2fa84a);border-color:#155a25;box-shadow:0 4px 0 #155a25}
+.nav{position:fixed;left:0;right:0;bottom:0;padding:6px 6px calc(env(safe-area-inset-bottom) + 6px);display:flex;gap:5px;z-index:10;background:linear-gradient(transparent,rgba(20,12,55,.55))}
+.nav button{flex:1;min-width:0;height:62px;border-radius:14px;border:3px solid var(--mor2);background:linear-gradient(#9b7bff,#6a3fe0);box-shadow:0 3px 0 var(--mor2);color:#fff;font-weight:800;font-size:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:0;cursor:pointer;position:relative}
+.nav button span{font-size:22px;line-height:1}
+.nav button .dot{position:absolute;top:-6px;right:-4px;background:var(--kirmizi);color:#fff;border-radius:10px;font-size:11px;padding:1px 5px;border:2px solid #fff;display:none}
+.sheet{position:fixed;left:0;right:0;bottom:0;max-height:84vh;max-height:84dvh;background:var(--zemin);border-radius:22px 22px 0 0;z-index:40;display:flex;flex-direction:column;box-shadow:0 -6px 30px #0007;transition:transform .25s;max-width:720px;margin:0 auto}
+.sheet.hidden{transform:translateY(105%)}
+.shh{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;background:linear-gradient(#8a5cff,#6a3fe0);border-radius:22px 22px 0 0;color:#fff;font-weight:900;font-size:18px;text-shadow:0 2px 0 #0006}
+.shh button{background:#fff3;border:0;color:#fff;font-size:20px;width:36px;height:36px;border-radius:50%;cursor:pointer}
+.tabs{display:flex;gap:6px;padding:8px 10px 0;overflow-x:auto}
+.tabs button{flex:1;border:0;border-radius:12px 12px 0 0;padding:9px 6px;font-weight:800;background:#ddd2ff;color:#4b2aa8;cursor:pointer;white-space:nowrap}
+.tabs button.on{background:#fff;color:#2b1a6b}
+.shb{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:10px 10px calc(env(safe-area-inset-bottom) + 18px);flex:1;touch-action:pan-y}
+.card{background:#fff;border-radius:14px;padding:10px;margin-bottom:8px;box-shadow:0 2px 0 #d8ccff;display:flex;gap:10px;align-items:center}
+.card .ic{font-size:28px;width:44px;height:44px;border-radius:12px;background:#f0eaff;display:flex;align-items:center;justify-content:center;flex:none}
+.card .bd{flex:1;min-width:0}
+.card h4{margin:0 0 2px;font-size:15px}
+.card p{margin:0;font-size:12px;color:#5f5a7a;line-height:1.35}
+.card.lock{opacity:.6}
+.btn{border:3px solid #155a25;border-radius:12px;background:linear-gradient(#6ee27f,#2fa84a);color:#fff;font-weight:900;font-size:13px;padding:7px 10px;box-shadow:0 3px 0 #155a25;text-shadow:0 1px 0 #0006;cursor:pointer;white-space:nowrap}
+.btn.p{border-color:var(--mor2);background:linear-gradient(#9b7bff,#6a3fe0);box-shadow:0 3px 0 var(--mor2)}
+.btn.r{border-color:#7a1a12;background:linear-gradient(#ff8a7a,#d63a2b);box-shadow:0 3px 0 #7a1a12}
+.btn.o{border-color:#8a5a00;background:linear-gradient(#ffe066,#ffae00);box-shadow:0 3px 0 #8a5a00;color:#4a2d00;text-shadow:none}
+.btn[disabled],.btn.dis{filter:grayscale(1);opacity:.55}
+.btn.sm{font-size:11px;padding:5px 8px}
+.row{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;align-items:center}
+.bar{height:8px;background:#e6defc;border-radius:5px;overflow:hidden;margin-top:4px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#3fc35a,#ffd23f)}
+.bar.red i{background:linear-gradient(90deg,#ffd23f,#ef4b4b)}
+.kv{display:grid;grid-template-columns:1fr auto;gap:2px 10px;font-size:12px;margin-top:4px}
+.kv b{text-align:right}
+.sec{font-weight:900;color:#4b2aa8;margin:12px 4px 6px;font-size:14px}
+.tag{display:inline-block;font-size:11px;font-weight:800;border-radius:8px;padding:1px 7px;color:#fff;margin-left:4px;vertical-align:middle}
+select.sel{border:2px solid #cbbcff;border-radius:10px;padding:5px;background:#fff;font-weight:700;font-size:12px;max-width:100%}
+input[type=range]{width:100%;accent-color:#6a3fe0;touch-action:none}
+[data-a]{cursor:pointer}
+.pulse{animation:pls 1.2s infinite}@keyframes pls{50%{opacity:.5}}
+.mbox{touch-action:pan-y}
+.note{font-size:11px;color:#7a7596;margin:6px 4px}
+#mapScr{position:fixed;inset:0;z-index:30;background:#3f8fd0;display:flex;flex-direction:column}
+#mapScr.hidden{display:none}
+.mtop{display:flex;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top) + 8px) 8px 6px;background:linear-gradient(#8a5cff,#6a3fe0);color:#fff;font-weight:900}
+.mtop .t{flex:1;text-align:center;font-size:16px;text-shadow:0 2px 0 #0006}
+.rchips{display:flex;gap:6px;overflow-x:auto;padding:6px 8px;background:#2b1a6b}
+.rchips button{border:2px solid #fff6;border-radius:14px;padding:5px 10px;font-weight:800;font-size:12px;color:#fff;white-space:nowrap;cursor:pointer;background:#0003}
+.rchips button.on{border-color:#fff;box-shadow:0 0 0 2px #fff inset}
+.mwrap{flex:1;position:relative;overflow:hidden;touch-action:none}
+#msvg{width:100%;height:100%;display:block;background:radial-gradient(circle at 50% 40%,#5fb3ee,#2f78bd)}
+.mleg{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:6px 8px calc(env(safe-area-inset-bottom) + 6px);background:#2b1a6b;color:#fff;font-size:11px;font-weight:700}
+.mleg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:3px;vertical-align:-1px;border:1px solid #fff}
+.minfo{position:absolute;left:8px;bottom:8px;background:#fffd;border-radius:10px;padding:5px 8px;font-size:11px;font-weight:700;max-width:70%}
+.mlist{position:absolute;inset:0;background:var(--zemin);overflow-y:auto;padding:8px;touch-action:pan-y}
+.mlist.hidden{display:none}
+.mlist input{width:100%;padding:10px;border-radius:12px;border:2px solid #cbbcff;font-size:15px;margin-bottom:8px}
+#modal{position:fixed;inset:0;z-index:60;background:#0008;display:flex;align-items:center;justify-content:center;padding:16px}
+#modal.hidden{display:none}
+.mbox{background:var(--zemin);border-radius:20px;border:4px solid var(--mor2);max-width:420px;width:100%;padding:16px;text-align:center;max-height:86vh;overflow-y:auto;box-shadow:0 8px 0 var(--mor2)}
+.mbox h3{margin:0 0 8px;font-size:20px;color:#2b1a6b}
+.mbox p{font-size:14px;margin:6px 0}
+.big{font-size:28px;font-weight:900;color:#2fa84a}
+#toasts{position:fixed;top:calc(env(safe-area-inset-top) + 140px);left:0;right:0;z-index:70;display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none}
+.toast{background:#241a4ae8;color:#fff;font-weight:800;font-size:13px;padding:8px 14px;border-radius:14px;animation:tin 2.8s forwards;max-width:86vw;text-align:center}
+@keyframes tin{0%{opacity:0;transform:translateY(-10px)}10%{opacity:1;transform:none}85%{opacity:1}100%{opacity:0}}
+#fpsEl{position:fixed;left:6px;bottom:calc(env(safe-area-inset-bottom) + 76px);z-index:11;color:#fff;font:700 11px monospace;background:#0007;padding:2px 5px;border-radius:5px;display:none}
+#loading{position:fixed;inset:0;z-index:100;background:linear-gradient(#6a3fe0,#2b1a6b);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:900;font-size:20px;text-align:center;padding:20px}
+#loading small{font-size:13px;opacity:.8;margin-top:8px;font-weight:600}
+.ver{position:fixed;left:6px;bottom:calc(env(safe-area-inset-bottom) + 70px);z-index:9;color:#fff8;font-size:10px;font-weight:700;pointer-events:none}
+.seg{display:flex;gap:4px;flex-wrap:wrap}
+.seg button{border:2px solid #cbbcff;background:#fff;border-radius:10px;padding:5px 8px;font-size:11px;font-weight:800;color:#4b2aa8;cursor:pointer}
+.seg button.on{background:#6a3fe0;color:#fff;border-color:#2b1a6b}
+.seg button[disabled]{opacity:.4}
+@media (min-width:760px){.nav{max-width:720px;margin:0 auto}.nav button{font-size:12px}}
+@media (max-height:600px){.nav button{height:52px}.nav button span{font-size:18px}.boostw{bottom:calc(env(safe-area-inset-bottom) + 66px)}.boost{font-size:15px;padding:4px 14px}}
+
+/* ===== OTOGAR EMPIRE NEON TEMA ===== */
+:root{--neon:#2ec5ff;--turuncu:#ff8a1f;--lacivert:#0b1433;--zemin:#0a1230}
+body{color:#e8f0ff}
+.ib,.nav button,.boost,.ovb,.btn.p{background:linear-gradient(#1d2d63,#0b1433)!important;border-color:var(--neon)!important;box-shadow:0 3px 0 #0e6f96,0 0 12px #2ec5ff66!important;color:#fff}
+.boost{color:var(--turuncu)!important}
+.boost.on,.ovb.ok,.btn:not(.p):not(.r):not(.o){background:linear-gradient(#ffad4d,#ff6a00)!important;border-color:#ffd08a!important;box-shadow:0 3px 0 #9a3c00,0 0 12px #ff8a1f88!important;color:#fff}
+.ovb:after{border-top-color:var(--neon)}
+.pill,.chip{background:rgba(5,10,30,.72);border:1.5px solid #2ec5ff66;box-shadow:0 0 8px #2ec5ff33}
+.sbar{background:#0b1433;border-color:var(--neon);box-shadow:0 0 10px #2ec5ff55}
+.sfill{background:repeating-linear-gradient(135deg,#ff8a1f 0 12px,#ffad4d 12px 24px)}
+.clip{background:linear-gradient(#1d2d63,#0b1433);border-color:var(--neon)}
+.hint{background:#0b1433ee;color:#fff;border-color:var(--turuncu);box-shadow:0 0 14px #ff8a1f66}
+.sheet,.mbox{background:var(--zemin);color:#e8f0ff}
+.mbox{border-color:var(--neon);box-shadow:0 0 24px #2ec5ff88}
+.mbox h3{color:#fff}.big{color:var(--turuncu)}
+.shh,.mtop{background:linear-gradient(90deg,#0b1433,#1d2d63,#0b1433);border-bottom:2px solid var(--neon);box-shadow:0 0 14px #2ec5ff66}
+.tabs button{background:#14204a;color:#8fb6e8}.tabs button.on{background:#1d2d63;color:#fff;box-shadow:inset 0 -3px 0 var(--turuncu)}
+.card{background:#121c42;box-shadow:0 0 0 1px #2ec5ff33}.card .ic{background:#0b1433}
+.card p,.note{color:#9fb3d9}.sec{color:var(--neon)}
+.bar{background:#0b1433}.bar i{background:linear-gradient(90deg,#2ec5ff,#ff8a1f)}
+select.sel,.mlist input{background:#0b1433;color:#fff;border-color:#2ec5ff88}
+.seg button{background:#0b1433;color:#9fd8ff;border-color:#2ec5ff66}.seg button.on{background:var(--turuncu);color:#fff;border-color:#ffd08a}
+.rchips,.mleg{background:#0b1433}.mlist{background:var(--zemin)}
+.minfo{background:#0b1433dd;color:#fff;border:1px solid #2ec5ff88}
+.toast{background:#0b1433f0;border:1.5px solid var(--neon)}
+/* Açılış ekranı */
+#loading{background:radial-gradient(circle at 50% 40%,#13204d,#03060f 75%);overflow:hidden;gap:14px}
+#loading .sp{position:relative;width:min(78vw,52vh,440px);aspect-ratio:1;border-radius:26px;overflow:hidden;box-shadow:0 0 40px #2ec5ffaa,0 0 90px #ff8a1f44;animation:spIn 1.2s cubic-bezier(.2,1.4,.4,1) both,spGlow 2.4s 1.2s ease-in-out infinite}
+#loading .sp img{width:100%;height:100%;display:block;animation:kb 9s ease-in-out infinite alternate}
+#loading .sp:after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-60%;background:linear-gradient(100deg,transparent,#ffffff55,transparent);animation:sweep 2.8s 1s ease-in-out infinite}
+#loading .road{position:relative;width:min(78vw,440px);height:34px;overflow:hidden}
+#loading .road:before{content:"";position:absolute;left:0;right:0;bottom:6px;height:3px;background:repeating-linear-gradient(90deg,#2ec5ff 0 22px,transparent 22px 40px);animation:dash .6s linear infinite}
+#loading .bus{position:absolute;bottom:8px;font-size:28px;animation:drive 3s linear infinite;filter:drop-shadow(0 0 6px #ff8a1f)}
+#loading .prog{width:min(70vw,380px);height:10px;border-radius:6px;background:#0b1433;border:1.5px solid #2ec5ff88;overflow:hidden}
+#loading .prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,#2ec5ff,#ff8a1f);transition:width .3s}
+#loading .go{display:none;font-size:20px;padding:12px 34px;border-radius:18px;border:3px solid #ffd08a;background:linear-gradient(#ffad4d,#ff6a00);color:#fff;font-weight:900;box-shadow:0 0 22px #ff8a1fbb,0 4px 0 #9a3c00;animation:pulse 1.2s infinite;text-shadow:0 2px 0 #0007}
+#loading.out{animation:fadeOut .8s forwards}
+#loading.out .sp{animation:zoomOut .8s forwards}
+@keyframes spIn{0%{transform:scale(.5) rotate(-6deg);opacity:0}100%{transform:none;opacity:1}}
+@keyframes spGlow{50%{box-shadow:0 0 60px #2ec5ffee,0 0 120px #ff8a1f88}}
+@keyframes kb{0%{transform:scale(1)}100%{transform:scale(1.08) translateY(-2%)}}
+@keyframes sweep{0%{left:-60%}60%,100%{left:130%}}
+@keyframes dash{to{background-position:-40px 0}}
+@keyframes drive{0%{left:-12%}100%{left:105%}}
+@keyframes fadeOut{to{opacity:0;visibility:hidden}}
+@keyframes zoomOut{to{transform:scale(1.6);opacity:0}}
+</style>
+</head>
+<body>
+<canvas id="c3d"></canvas>
+<div id="ov"></div>
+
+<div class="top">
+  <button class="ib" data-a="settings" aria-label="Ayarlar">⚙️</button>
+  <div class="pill" data-a="panel" data-p="gorev"><span class="pic">⭐</span><span id="tLvl">Sv. 1</span></div>
+  <div class="pill" data-a="panel" data-p="gorev" data-t="dukkan"><span class="pic">💎</span><span id="tJet">0</span></div>
+  <div class="pill money" data-a="panel" data-p="otogar" data-t="ekonomi"><span class="pic">💵</span><span id="tMoney">₺0</span></div>
+</div>
+<div class="stage">
+  <div class="clip" data-a="panel" data-p="gorev">📋</div>
+  <div class="sbar" data-a="panel" data-p="gorev"><div class="sfill" id="sFill"></div><div class="stxt" id="sTxt">Aşama 1</div></div>
+  <button class="chest" id="bChest" data-a="levelUp" aria-label="Seviye atla">🎁</button>
+</div>
+<div class="hint" id="hint" data-a="panel" data-p="gorev"></div>
+<div class="side">
+  <div class="chip" id="cInc" data-a="panel" data-p="otogar" data-t="ekonomi">+₺0/dk</div>
+  <div class="chip" id="cSat" data-a="panel" data-p="otogar" data-t="ekonomi">😊 %0</div>
+  <div class="chip" id="cPax" data-a="panel" data-p="otogar" data-t="ekonomi">🧍 0</div>
+  <div class="chip" id="cClock" data-a="none">☀️ 08:00</div>
+</div>
+<button class="ib loc" data-a="focusNext" aria-label="Odak">📍</button>
+<div class="boostw"><div class="btime" id="bTime">05:00</div><button class="boost" id="bBoost" data-a="boost">💵 x2<small>▶ Gelir</small></button></div>
+<nav class="nav">
+  <button data-a="map"><span>🗺️</span>Harita</button>
+  <button data-a="panel" data-p="otogar"><span>🚏</span>Otogar</button>
+  <button data-a="panel" data-p="filo"><span>🚌</span>Filo</button>
+  <button data-a="panel" data-p="sirket"><span>🤝</span>Şirketler</button>
+  <button data-a="panel" data-p="upg"><span>⬆️</span>Yükselt</button>
+  <button data-a="panel" data-p="gorev"><span>📋</span>Görevler<i class="dot" id="qDot">!</i></button>
+</nav>
+<div class="ver">Otogar Empire · v0.1</div>
+<div id="fpsEl">FPS</div>
+
+<div id="mapScr" class="hidden">
+  <div class="mtop"><button class="btn p sm" data-a="mapClose">◀ Otogar</button><div class="t">Türkiye Haritası</div><button class="btn p sm" data-a="mapList">☰ Liste</button></div>
+  <div class="rchips" id="rChips"></div>
+  <div class="mwrap" id="mWrap">
+    <svg id="msvg" xmlns="http://www.w3.org/2000/svg"></svg>
+    <div class="minfo" id="mInfo"></div>
+    <div class="mlist hidden" id="mList"><input id="mSearch" placeholder="İl ara… (örn. Ankara)"><div id="mListBody"></div></div>
+  </div>
+  <div class="mleg"><span><i style="background:#8a8f9c"></i>Kilitli</span><span><i style="background:#ffcf3f"></i>Açılabilir</span><span><i style="background:#3fc35a"></i>Açılmış</span><span><i style="background:#3d8bff"></i>Geliştiriliyor</span><span><i style="background:#ff9f1c"></i>Tamamlanmış</span></div>
+</div>
+
+<div id="sheet" class="sheet hidden">
+  <div class="shh"><span id="shTitle">Panel</span><button data-a="closeSheet" aria-label="Kapat">✕</button></div>
+  <div class="tabs" id="shTabs"></div>
+  <div class="shb" id="shBody"></div>
+</div>
+<div id="modal" class="hidden"><div class="mbox" id="mBox"></div></div>
+<div id="toasts"></div>
+<div id="loading"><div class="sp"><img src="splash.jpg" alt="Otogar Empire"></div><div class="road"><span class="bus">🚌</span></div><div class="prog"><i id="loadBar"></i></div><small id="loadMsg">3D dünya yükleniyor…</small><button class="go" id="goBtn">▶ OYUNA BAŞLA</button></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+'use strict';
+/* =====================================================================
+   TÜRKİYE OTOGAR TYCOON PROJESİ — v0.1 (Aşama 1-7 temel sürüm)
+   Tek dosya. Mimari bölümleri: VERİ · YARDIMCI · KAYIT · EKONOMİ ·
+   3D DÜNYA · SİMÜLASYON · HARİTA · ARAYÜZ · DÖNGÜ
+   Veri blokları (IL_VERI, BUS_TYPES, FAC, UPG, COMPANIES) ileride
+   ayrı JSON dosyalarına taşınabilecek şekilde düz yapıdadır.
+   ===================================================================== */
+
+/* ============================ VERİ ============================ */
+// Bölgeler
+const REGIONS={M:{ad:'Marmara',renk:'#4fa3e0'},E:{ad:'Ege',renk:'#36c2b4'},A:{ad:'Akdeniz',renk:'#f29e4c'},I:{ad:'İç Anadolu',renk:'#e2c25a'},K:{ad:'Karadeniz',renk:'#4fb35a'},D:{ad:'Doğu Anadolu',renk:'#a77ad6'},G:{ad:'Güneydoğu Anadolu',renk:'#e06b6b'}};
+// [plaka, il, bölge, enlem, boylam, yaklaşık nüfus (bin), büyükşehir, ilçeler]
+// İlçe listesi: İçişleri Bakanlığı mülki idare yapısına göre 973 ilçe (51 "Merkez" ilçe + 922 ilçe).
+// Not: Büyükşehirlerde "Merkez" ilçe yoktur. Değişiklik olursa yalnızca bu tablo güncellenir.
+const IL_VERI=[
+[1,'Adana','A',37.00,35.32,2270,1,'Aladağ,Ceyhan,Çukurova,Feke,İmamoğlu,Karaisalı,Karataş,Kozan,Pozantı,Saimbeyli,Sarıçam,Seyhan,Tufanbeyli,Yumurtalık,Yüreğir'],
+[2,'Adıyaman','G',37.76,38.28,610,0,'Merkez,Besni,Çelikhan,Gerger,Gölbaşı,Kahta,Samsat,Sincik,Tut'],
+[3,'Afyonkarahisar','E',38.76,30.54,750,0,'Merkez,Başmakçı,Bayat,Bolvadin,Çay,Çobanlar,Dazkırı,Dinar,Emirdağ,Evciler,Hocalar,İhsaniye,İscehisar,Kızılören,Sandıklı,Sinanpaşa,Sultandağı,Şuhut'],
+[4,'Ağrı','D',39.72,43.05,510,0,'Merkez,Diyadin,Doğubayazıt,Eleşkirt,Hamur,Patnos,Taşlıçay,Tutak'],
+[5,'Amasya','K',40.65,35.83,340,0,'Merkez,Göynücek,Gümüşhacıköy,Hamamözü,Merzifon,Suluova,Taşova'],
+[6,'Ankara','I',39.93,32.86,5800,1,'Akyurt,Altındağ,Ayaş,Bala,Beypazarı,Çamlıdere,Çankaya,Çubuk,Elmadağ,Etimesgut,Evren,Gölbaşı,Güdül,Haymana,Kahramankazan,Kalecik,Keçiören,Kızılcahamam,Mamak,Nallıhan,Polatlı,Pursaklar,Sincan,Şereflikoçhisar,Yenimahalle'],
+[7,'Antalya','A',36.89,30.71,2700,1,'Akseki,Aksu,Alanya,Demre,Döşemealtı,Elmalı,Finike,Gazipaşa,Gündoğmuş,İbradı,Kaş,Kemer,Kepez,Konyaaltı,Korkuteli,Kumluca,Manavgat,Muratpaşa,Serik'],
+[8,'Artvin','K',41.18,41.82,170,0,'Merkez,Ardanuç,Arhavi,Borçka,Hopa,Kemalpaşa,Murgul,Şavşat,Yusufeli'],
+[9,'Aydın','E',37.85,27.85,1160,1,'Bozdoğan,Buharkent,Çine,Didim,Efeler,Germencik,İncirliova,Karacasu,Karpuzlu,Koçarlı,Köşk,Kuşadası,Kuyucak,Nazilli,Söke,Sultanhisar,Yenipazar'],
+[10,'Balıkesir','M',39.65,27.89,1280,1,'Altıeylül,Ayvalık,Balya,Bandırma,Bigadiç,Burhaniye,Dursunbey,Edremit,Erdek,Gömeç,Gönen,Havran,İvrindi,Karesi,Kepsut,Manyas,Marmara,Savaştepe,Sındırgı,Susurluk'],
+[11,'Bilecik','M',40.14,29.98,230,0,'Merkez,Bozüyük,Gölpazarı,İnhisar,Osmaneli,Pazaryeri,Söğüt,Yenipazar'],
+[12,'Bingöl','D',38.88,40.50,280,0,'Merkez,Adaklı,Genç,Karlıova,Kiğı,Solhan,Yayladere,Yedisu'],
+[13,'Bitlis','D',38.40,42.11,360,0,'Merkez,Adilcevaz,Ahlat,Güroymak,Hizan,Mutki,Tatvan'],
+[14,'Bolu','K',40.74,31.61,320,0,'Merkez,Dörtdivan,Gerede,Göynük,Kıbrıscık,Mengen,Mudurnu,Seben,Yeniçağa'],
+[15,'Burdur','A',37.72,30.29,275,0,'Merkez,Ağlasun,Altınyayla,Bucak,Çavdır,Çeltikçi,Gölhisar,Karamanlı,Kemer,Tefenni,Yeşilova'],
+[16,'Bursa','M',40.19,29.06,3200,1,'Büyükorhan,Gemlik,Gürsu,Harmancık,İnegöl,İznik,Karacabey,Keles,Kestel,Mudanya,Mustafakemalpaşa,Nilüfer,Orhaneli,Orhangazi,Osmangazi,Yenişehir,Yıldırım'],
+[17,'Çanakkale','M',40.15,26.41,560,0,'Merkez,Ayvacık,Bayramiç,Biga,Bozcaada,Çan,Eceabat,Ezine,Gelibolu,Gökçeada,Lapseki,Yenice'],
+[18,'Çankırı','I',40.60,33.62,200,0,'Merkez,Atkaracalar,Bayramören,Çerkeş,Eldivan,Ilgaz,Kızılırmak,Korgun,Kurşunlu,Orta,Şabanözü,Yapraklı'],
+[19,'Çorum','K',40.55,34.95,530,0,'Merkez,Alaca,Bayat,Boğazkale,Dodurga,İskilip,Kargı,Laçin,Mecitözü,Oğuzlar,Ortaköy,Osmancık,Sungurlu,Uğurludağ'],
+[20,'Denizli','E',37.78,29.09,1060,1,'Acıpayam,Babadağ,Baklan,Bekilli,Beyağaç,Bozkurt,Buldan,Çal,Çameli,Çardak,Çivril,Güney,Honaz,Kale,Merkezefendi,Pamukkale,Sarayköy,Serinhisar,Tavas'],
+[21,'Diyarbakır','G',37.91,40.24,1820,1,'Bağlar,Bismil,Çermik,Çınar,Çüngüş,Dicle,Eğil,Ergani,Hani,Hazro,Kayapınar,Kocaköy,Kulp,Lice,Silvan,Sur,Yenişehir'],
+[22,'Edirne','M',41.68,26.56,415,0,'Merkez,Enez,Havsa,İpsala,Keşan,Lalapaşa,Meriç,Süloğlu,Uzunköprü'],
+[23,'Elazığ','D',38.68,39.22,600,0,'Merkez,Ağın,Alacakaya,Arıcak,Baskil,Karakoçan,Keban,Kovancılar,Maden,Palu,Sivrice'],
+[24,'Erzincan','D',39.75,39.49,240,0,'Merkez,Çayırlı,İliç,Kemah,Kemaliye,Otlukbeli,Refahiye,Tercan,Üzümlü'],
+[25,'Erzurum','D',39.90,41.27,750,1,'Aşkale,Aziziye,Çat,Hınıs,Horasan,İspir,Karaçoban,Karayazı,Köprüköy,Narman,Oltu,Olur,Palandöken,Pasinler,Pazaryolu,Şenkaya,Tekman,Tortum,Uzundere,Yakutiye'],
+[26,'Eskişehir','I',39.78,30.52,920,1,'Alpu,Beylikova,Çifteler,Günyüzü,Han,İnönü,Mahmudiye,Mihalgazi,Mihalıççık,Odunpazarı,Sarıcakaya,Seyitgazi,Sivrihisar,Tepebaşı'],
+[27,'Gaziantep','G',37.07,37.38,2160,1,'Araban,İslahiye,Karkamış,Nizip,Nurdağı,Oğuzeli,Şahinbey,Şehitkamil,Yavuzeli'],
+[28,'Giresun','K',40.91,38.39,410,0,'Merkez,Alucra,Bulancak,Çamoluk,Çanakçı,Dereli,Doğankent,Espiye,Eynesil,Görele,Güce,Keşap,Piraziz,Şebinkarahisar,Tirebolu,Yağlıdere'],
+[29,'Gümüşhane','K',40.46,39.48,145,0,'Merkez,Kelkit,Köse,Kürtün,Şiran,Torul'],
+[30,'Hakkari','D',37.58,43.74,280,0,'Merkez,Çukurca,Derecik,Şemdinli,Yüksekova'],
+[31,'Hatay','A',36.20,36.16,1550,1,'Altınözü,Antakya,Arsuz,Belen,Defne,Dörtyol,Erzin,Hassa,İskenderun,Kırıkhan,Kumlu,Payas,Reyhanlı,Samandağ,Yayladağı'],
+[32,'Isparta','A',37.76,30.55,450,0,'Merkez,Aksu,Atabey,Eğirdir,Gelendost,Gönen,Keçiborlu,Senirkent,Sütçüler,Şarkikaraağaç,Uluborlu,Yalvaç,Yenişarbademli'],
+[33,'Mersin','A',36.81,34.64,1920,1,'Akdeniz,Anamur,Aydıncık,Bozyazı,Çamlıyayla,Erdemli,Gülnar,Mezitli,Mut,Silifke,Tarsus,Toroslar,Yenişehir'],
+[34,'İstanbul','M',41.01,28.98,15650,1,'Adalar,Arnavutköy,Ataşehir,Avcılar,Bağcılar,Bahçelievler,Bakırköy,Başakşehir,Bayrampaşa,Beşiktaş,Beykoz,Beylikdüzü,Beyoğlu,Büyükçekmece,Çatalca,Çekmeköy,Esenler,Esenyurt,Eyüpsultan,Fatih,Gaziosmanpaşa,Güngören,Kadıköy,Kağıthane,Kartal,Küçükçekmece,Maltepe,Pendik,Sancaktepe,Sarıyer,Silivri,Sultanbeyli,Sultangazi,Şile,Şişli,Tuzla,Ümraniye,Üsküdar,Zeytinburnu'],
+[35,'İzmir','E',38.42,27.14,4480,1,'Aliağa,Balçova,Bayındır,Bayraklı,Bergama,Beydağ,Bornova,Buca,Çeşme,Çiğli,Dikili,Foça,Gaziemir,Güzelbahçe,Karabağlar,Karaburun,Karşıyaka,Kemalpaşa,Kınık,Kiraz,Konak,Menderes,Menemen,Narlıdere,Ödemiş,Seferihisar,Selçuk,Tire,Torbalı,Urla'],
+[36,'Kars','D',40.60,43.10,270,0,'Merkez,Akyaka,Arpaçay,Digor,Kağızman,Sarıkamış,Selim,Susuz'],
+[37,'Kastamonu','K',41.38,33.78,380,0,'Merkez,Abana,Ağlı,Araç,Azdavay,Bozkurt,Cide,Çatalzeytin,Daday,Devrekani,Doğanyurt,Hanönü,İhsangazi,İnebolu,Küre,Pınarbaşı,Seydiler,Şenpazar,Taşköprü,Tosya'],
+[38,'Kayseri','I',38.73,35.49,1450,1,'Akkışla,Bünyan,Develi,Felahiye,Hacılar,İncesu,Kocasinan,Melikgazi,Özvatan,Pınarbaşı,Sarıoğlan,Sarız,Talas,Tomarza,Yahyalı,Yeşilhisar'],
+[39,'Kırklareli','M',41.74,27.22,370,0,'Merkez,Babaeski,Demirköy,Kofçaz,Lüleburgaz,Pehlivanköy,Pınarhisar,Vize'],
+[40,'Kırşehir','I',39.15,34.16,245,0,'Merkez,Akçakent,Akpınar,Boztepe,Çiçekdağı,Kaman,Mucur'],
+[41,'Kocaeli','M',40.77,29.92,2100,1,'Başiskele,Çayırova,Darıca,Derince,Dilovası,Gebze,Gölcük,İzmit,Kandıra,Karamürsel,Kartepe,Körfez'],
+[42,'Konya','I',37.87,32.48,2320,1,'Ahırlı,Akören,Akşehir,Altınekin,Beyşehir,Bozkır,Cihanbeyli,Çeltik,Çumra,Derbent,Derebucak,Doğanhisar,Emirgazi,Ereğli,Güneysınır,Hadim,Halkapınar,Hüyük,Ilgın,Kadınhanı,Karapınar,Karatay,Kulu,Meram,Sarayönü,Selçuklu,Seydişehir,Taşkent,Tuzlukçu,Yalıhüyük,Yunak'],
+[43,'Kütahya','E',39.42,29.98,580,0,'Merkez,Altıntaş,Aslanapa,Çavdarhisar,Domaniç,Dumlupınar,Emet,Gediz,Hisarcık,Pazarlar,Simav,Şaphane,Tavşanlı'],
+[44,'Malatya','D',38.35,38.31,740,1,'Akçadağ,Arapgir,Arguvan,Battalgazi,Darende,Doğanşehir,Doğanyol,Hekimhan,Kale,Kuluncak,Pütürge,Yazıhan,Yeşilyurt'],
+[45,'Manisa','E',38.61,27.43,1470,1,'Ahmetli,Akhisar,Alaşehir,Demirci,Gölmarmara,Gördes,Kırkağaç,Köprübaşı,Kula,Salihli,Sarıgöl,Saruhanlı,Selendi,Soma,Şehzadeler,Turgutlu,Yunusemre'],
+[46,'Kahramanmaraş','A',37.58,36.94,1120,1,'Afşin,Andırın,Çağlayancerit,Dulkadiroğlu,Ekinözü,Elbistan,Göksun,Nurhak,Onikişubat,Pazarcık,Türkoğlu'],
+[47,'Mardin','G',37.31,40.74,880,1,'Artuklu,Dargeçit,Derik,Kızıltepe,Mazıdağı,Midyat,Nusaybin,Ömerli,Savur,Yeşilli'],
+[48,'Muğla','E',37.22,28.36,1050,1,'Bodrum,Dalaman,Datça,Fethiye,Kavaklıdere,Köyceğiz,Marmaris,Menteşe,Milas,Ortaca,Seydikemer,Ula,Yatağan'],
+[49,'Muş','D',38.75,41.51,400,0,'Merkez,Bulanık,Hasköy,Korkut,Malazgirt,Varto'],
+[50,'Nevşehir','I',38.62,34.71,310,0,'Merkez,Acıgöl,Avanos,Derinkuyu,Gülşehir,Hacıbektaş,Kozaklı,Ürgüp'],
+[51,'Niğde','I',37.97,34.68,370,0,'Merkez,Altunhisar,Bor,Çamardı,Çiftlik,Ulukışla'],
+[52,'Ordu','K',40.98,37.88,760,1,'Akkuş,Altınordu,Aybastı,Çamaş,Çatalpınar,Çaybaşı,Fatsa,Gölköy,Gülyalı,Gürgentepe,İkizce,Kabadüz,Kabataş,Korgan,Kumru,Mesudiye,Perşembe,Ulubey,Ünye'],
+[53,'Rize','K',41.03,40.52,345,0,'Merkez,Ardeşen,Çamlıhemşin,Çayeli,Derepazarı,Fındıklı,Güneysu,Hemşin,İkizdere,İyidere,Kalkandere,Pazar'],
+[54,'Sakarya','M',40.78,30.40,1100,1,'Adapazarı,Akyazı,Arifiye,Erenler,Ferizli,Geyve,Hendek,Karapürçek,Karasu,Kaynarca,Kocaali,Pamukova,Sapanca,Serdivan,Söğütlü,Taraklı'],
+[55,'Samsun','K',41.29,36.33,1380,1,'19 Mayıs,Alaçam,Asarcık,Atakum,Ayvacık,Bafra,Canik,Çarşamba,Havza,İlkadım,Kavak,Ladik,Salıpazarı,Tekkeköy,Terme,Vezirköprü,Yakakent'],
+[56,'Siirt','G',37.93,41.94,330,0,'Merkez,Baykan,Eruh,Kurtalan,Pervari,Şirvan,Tillo'],
+[57,'Sinop','K',42.03,35.15,220,0,'Merkez,Ayancık,Boyabat,Dikmen,Durağan,Erfelek,Gerze,Saraydüzü,Türkeli'],
+[58,'Sivas','I',39.75,37.02,640,0,'Merkez,Akıncılar,Altınyayla,Divriği,Doğanşar,Gemerek,Gölova,Gürün,Hafik,İmranlı,Kangal,Koyulhisar,Suşehri,Şarkışla,Ulaş,Yıldızeli,Zara'],
+[59,'Tekirdağ','M',40.98,27.51,1170,1,'Çerkezköy,Çorlu,Ergene,Hayrabolu,Kapaklı,Malkara,Marmaraereğlisi,Muratlı,Saray,Süleymanpaşa,Şarköy'],
+[60,'Tokat','K',40.31,36.55,600,0,'Merkez,Almus,Artova,Başçiftlik,Erbaa,Niksar,Pazar,Reşadiye,Sulusaray,Turhal,Yeşilyurt,Zile'],
+[61,'Trabzon','K',41.00,39.72,820,1,'Akçaabat,Araklı,Arsin,Beşikdüzü,Çarşıbaşı,Çaykara,Dernekpazarı,Düzköy,Hayrat,Köprübaşı,Maçka,Of,Ortahisar,Sürmene,Şalpazarı,Tonya,Vakfıkebir,Yomra'],
+[62,'Tunceli','D',39.11,39.55,90,0,'Merkez,Çemişgezek,Hozat,Mazgirt,Nazımiye,Ovacık,Pertek,Pülümür'],
+[63,'Şanlıurfa','G',37.17,38.79,2210,1,'Akçakale,Birecik,Bozova,Ceylanpınar,Eyyübiye,Halfeti,Haliliye,Harran,Hilvan,Karaköprü,Siverek,Suruç,Viranşehir'],
+[64,'Uşak','E',38.68,29.41,375,0,'Merkez,Banaz,Eşme,Karahallı,Sivaslı,Ulubey'],
+[65,'Van','D',38.49,43.38,1130,1,'Bahçesaray,Başkale,Çaldıran,Çatak,Edremit,Erciş,Gevaş,Gürpınar,İpekyolu,Muradiye,Özalp,Saray,Tuşba'],
+[66,'Yozgat','I',39.82,34.81,420,0,'Merkez,Akdağmadeni,Aydıncık,Boğazlıyan,Çandır,Çayıralan,Çekerek,Kadışehri,Saraykent,Sarıkaya,Sorgun,Şefaatli,Yenifakılı,Yerköy'],
+[67,'Zonguldak','K',41.45,31.79,585,0,'Merkez,Alaplı,Çaycuma,Devrek,Ereğli,Gökçebey,Kilimli,Kozlu'],
+[68,'Aksaray','I',38.37,34.03,435,0,'Merkez,Ağaçören,Eskil,Gülağaç,Güzelyurt,Ortaköy,Sarıyahşi,Sultanhanı'],
+[69,'Bayburt','K',40.26,40.23,85,0,'Merkez,Aydıntepe,Demirözü'],
+[70,'Karaman','I',37.18,33.22,260,0,'Merkez,Ayrancı,Başyayla,Ermenek,Kazımkarabekir,Sarıveliler'],
+[71,'Kırıkkale','I',39.85,33.51,280,0,'Merkez,Bahşılı,Balışeyh,Çelebi,Delice,Karakeçili,Keskin,Sulakyurt,Yahşihan'],
+[72,'Batman','G',37.88,41.13,635,0,'Merkez,Beşiri,Gercüş,Hasankeyf,Kozluk,Sason'],
+[73,'Şırnak','G',37.52,42.46,570,0,'Merkez,Beytüşşebap,Cizre,Güçlükonak,İdil,Silopi,Uludere'],
+[74,'Bartın','K',41.64,32.34,205,0,'Merkez,Amasra,Kurucaşile,Ulus'],
+[75,'Ardahan','D',41.11,42.70,92,0,'Merkez,Çıldır,Damal,Göle,Hanak,Posof'],
+[76,'Iğdır','D',39.92,44.04,205,0,'Merkez,Aralık,Karakoyunlu,Tuzluca'],
+[77,'Yalova','M',40.66,29.27,300,0,'Merkez,Altınova,Armutlu,Çınarcık,Çiftlikköy,Termal'],
+[78,'Karabük','K',41.20,32.62,250,0,'Merkez,Eflani,Eskipazar,Ovacık,Safranbolu,Yenice'],
+[79,'Kilis','G',36.72,37.12,150,0,'Merkez,Elbeyli,Musabeyli,Polateli'],
+[80,'Osmaniye','A',37.07,36.25,560,0,'Merkez,Bahçe,Düziçi,Hasanbeyli,Kadirli,Sumbas,Toprakkale'],
+[81,'Düzce','K',40.84,31.16,410,0,'Merkez,Akçakoca,Cumayeri,Çilimli,Gölyaka,Gümüşova,Kaynaşlı,Yığılca']
+];
+
+// Otobüs türleri (oyun içi ekonomi değerleri)
+const BUS_TYPES={
+ minibus:{ad:'Minibüs',fiyat:2500,kap:16,konfor:1,hiz:95,yakit:0.55,bakim:0.15,lvl:1,renk:0xf5f5f5,len:6.2,h:2.6},
+ ekonomik:{ad:'Ekonomik Otobüs',fiyat:4000,kap:40,konfor:1,hiz:85,yakit:1.0,bakim:0.25,lvl:1,renk:0x58b4e8,len:10,h:3.1},
+ standart:{ad:'Standart Şehirlerarası',fiyat:6500,kap:46,konfor:2,hiz:90,yakit:1.1,bakim:0.3,lvl:1,renk:0xe94e3c,len:10.6,h:3.2},
+ turizm:{ad:'Turizm Otobüsü',fiyat:16000,kap:50,konfor:3,hiz:95,yakit:1.2,bakim:0.35,lvl:3,renk:0x37b36b,len:11,h:3.3},
+ luks:{ad:'Lüks Otobüs',fiyat:32000,kap:42,konfor:4,hiz:100,yakit:1.25,bakim:0.4,lvl:5,renk:0x2b2f4a,len:11,h:3.3},
+ cift:{ad:'Çift Katlı Otobüs',fiyat:65000,kap:80,konfor:3,hiz:85,yakit:1.8,bakim:0.6,lvl:7,renk:0x8e5bd6,len:11.5,h:4.4,cift:1},
+ vip:{ad:'VIP Otobüs',fiyat:130000,kap:30,konfor:5,hiz:105,yakit:1.3,bakim:0.5,lvl:9,renk:0x1d1d1d,len:11,h:3.4,altin:1},
+ altin:{ad:'Altın Kervan (Özel)',fiyat:90000,kap:56,konfor:5,hiz:110,yakit:1.0,bakim:0.3,lvl:99,renk:0xffc21a,len:11.5,h:3.5,ozel:1}
+};
+// Terminal tesisleri
+const FAC={
+ bilet:{ad:'Bilet Gişeleri',ik:'🎫',taban:800,lvl:1,pos:[-21,-22],e:'Bilet satış hızı (gişe sayısı)'},
+ bekleme:{ad:'Bekleme Salonu',ik:'🪑',taban:900,lvl:1,pos:[4,-21],e:'Yolcu bekleme kapasitesi ve konfor'},
+ kapi:{ad:'Giriş-Çıkış Kapıları',ik:'🚪',taban:700,lvl:1,pos:[0,-27],e:'Yolcu akışı ve talep +%8/sv'},
+ guvenlik:{ad:'Güvenlik Noktası',ik:'🛡️',taban:1500,lvl:1,pos:[0,-31],e:'Memnuniyet (hizmet kalitesi)'},
+ bagaj:{ad:'Bagaj Alanı',ik:'🧳',taban:2500,lvl:2,pos:[31,-21],e:'Biniş süresi -%6/sv, memnuniyet'},
+ kafe:{ad:'Kafe',ik:'☕',taban:2000,lvl:1,pos:[-12,-39],e:'Yolcu başı harcama geliri'},
+ restoran:{ad:'Restoran',ik:'🍽️',taban:6000,lvl:3,pos:[-24,-39],e:'Yolcu başı yüksek harcama geliri'},
+ market:{ad:'Market',ik:'🛒',taban:3500,lvl:2,pos:[12,-39],e:'Yolcu başı alışveriş geliri'},
+ tuvalet:{ad:'Tuvaletler',ik:'🚻',taban:1200,lvl:1,pos:[24,-39],e:'Temizlik puanı'},
+ mescit:{ad:'Mescit',ik:'🕌',taban:3000,lvl:2,pos:[36,-39],e:'Memnuniyet'},
+ vip:{ad:'VIP Salonu',ik:'⭐',taban:25000,lvl:5,pos:[-36,-39],e:'VIP hizmet geliri, konfor'},
+ otopark:{ad:'Otopark',ik:'🅿️',taban:4000,lvl:2,pos:[-62,-8],e:'Sürekli otopark geliri, yolcu girişi'},
+ taksi:{ad:'Taksi Durağı',ik:'🚕',taban:3000,lvl:2,pos:[-14,-50],e:'Yolcu talebi +%10/sv'},
+ minibus:{ad:'Minibüs Durağı',ik:'🚐',taban:5000,lvl:3,pos:[14,-50],e:'Yolcu talebi +%12/sv'},
+ bakim:{ad:'Otobüs Bakım Alanı',ik:'🔧',taban:9000,lvl:3,pos:[62,-12],e:'Aşınma -%7/sv, bakım gideri -%5/sv'},
+ yakit:{ad:'Yakıt İstasyonu',ik:'⛽',taban:12000,lvl:4,pos:[62,10],e:'Yakıt gideri -%4/sv'},
+ personel:{ad:'Personel Odaları',ik:'👷',taban:4000,lvl:2,pos:[-44,-27],e:'Temizlik ve personel verimi'},
+ yonetim:{ad:'Yönetim Ofisi',ik:'🏢',taban:15000,lvl:4,pos:[-31,-21],e:'Diğer tesislerin maks. seviyesi +1/sv'},
+ reklam:{ad:'Reklam Alanları',ik:'📢',taban:2500,lvl:2,pos:[44,-27],e:'Sürekli reklam geliri'}
+};
+// Genel terminal yükseltmeleri
+const UPG={
+ peron:{ad:'Peron Kapasitesi',ik:'🚏',taban:3000,max:6,lvl:1,e:'Kurulabilir peron sınırı +1 (6→12)'},
+ yolcu:{ad:'Yolcu Kapasitesi',ik:'👥',taban:1500,max:20,lvl:1,e:'Bekleme kapasitesi +40'},
+ otobus:{ad:'Otobüs Kapasitesi',ik:'🚌',taban:2000,max:25,lvl:1,e:'Filo sınırı +2'},
+ bilet:{ad:'Bilet Satış Hızı',ik:'🎫',taban:1800,max:20,lvl:1,e:'Bilet satış hızı +%15'},
+ gelir:{ad:'Gelir Çarpanı',ik:'💰',taban:5000,max:20,lvl:2,e:'Tüm gelirler +%10'},
+ memnun:{ad:'Yolcu Memnuniyeti',ik:'😊',taban:2500,max:15,lvl:2,e:'Memnuniyet +3 puan'},
+ personel:{ad:'Personel Verimliliği',ik:'👷',taban:2200,max:20,lvl:3,e:'Personel gideri -%5, hız +%4'},
+ sefer:{ad:'Sefer Hızı',ik:'⏱️',taban:4000,max:12,lvl:3,e:'Sefer süresi -%5'},
+ konfor:{ad:'Terminal Konforu',ik:'🛋️',taban:3000,max:20,lvl:4,e:'Konfor puanı +4'}
+};
+// Kurgusal otobüs firmaları (gerçek marka değildir)
+const COMPANIES=[
+ {id:'cinar',ad:'Çınar Ekspres',renk:0x2e9e5b,marka:2,talep:6,sefer:4,peron:1,kira:30,kom:8,lvl:1},
+ {id:'turna',ad:'Turna Seyahat',renk:0xe2574c,marka:2,talep:7,sefer:5,peron:1,kira:45,kom:8,lvl:2},
+ {id:'mavilale',ad:'Mavi Lale Turizm',renk:0x3f6fd8,marka:3,talep:10,sefer:6,peron:1,kira:80,kom:10,lvl:3},
+ {id:'pusula',ad:'Pusula Yolları',renk:0xf2a93b,marka:3,talep:12,sefer:8,peron:2,kira:130,kom:10,lvl:4},
+ {id:'kervan',ad:'Yıldız Kervan',renk:0x8e5bd6,marka:4,talep:15,sefer:10,peron:2,kira:210,kom:12,lvl:6},
+ {id:'sedef',ad:'Sedef Seyahat',renk:0x2bb3c0,marka:4,talep:16,sefer:10,peron:2,kira:280,kom:12,lvl:8},
+ {id:'akasya',ad:'Akasya Ekspres',renk:0x9acd32,marka:4,talep:18,sefer:12,peron:2,kira:380,kom:12,lvl:10},
+ {id:'nergis',ad:'Nergis Turizm',renk:0xe86fb0,marka:5,talep:22,sefer:14,peron:3,kira:600,kom:14,lvl:13},
+ {id:'zumrut',ad:'Zümrüt Yollar',renk:0x139a74,marka:5,talep:26,sefer:16,peron:3,kira:900,kom:15,lvl:16}
+];
+// İlçe terminal türleri
+const TT={
+ buyuk:{ad:'Büyük Otogar',ik:'🏟️',min:70,mult:2.4,gel:2.2,kap:6},
+ ilce:{ad:'İlçe Otobüs Terminali',ik:'🚏',min:40,mult:1.2,gel:1.2,kap:3},
+ minibus:{ad:'Minibüs Terminali',ik:'🚐',min:20,mult:0.8,gel:0.8,kap:2},
+ acente:{ad:'Acente ve Aktarma Merkezi',ik:'🏪',min:0,mult:0.6,gel:0.6,kap:2},
+ durak:{ad:'Küçük Otobüs Durağı',ik:'🪧',min:0,mult:0.35,gel:0.35,kap:1}
+};
+const LEVEL_TITLES={1:'Küçük Otogar',2:'Gelişen Otogar',3:'Şehir Terminali',4:'Büyük Terminal',5:'Bölgesel Ulaşım Merkezi',6:'Bölge Aktarma Üssü',7:'Marmara Ulaşım Merkezi',8:'Anadolu Kapısı',9:'Çok Şehirli Terminal Ağı',10:'Şehirlerarası Ulaşım Ağı',11:'Ulusal Hat Operatörü',13:'Ulusal Ulaşım Grubu',15:'Ulusal Ulaşım Devi',17:'Yedi Bölge Ağı',20:'Büyük Otogar İmparatorluğu'};
+const MAX_LEVEL=30;
+const PLATFORM_SLOTS=12;
+
+/* ============================ YARDIMCI ============================ */
+const $=s=>document.querySelector(s);
+const clamp=(v,a,b)=>v<a?a:v>b?b:v, clamp01=v=>clamp(v,0,1), rnd=(a,b)=>a+Math.random()*(b-a);
+function hashF(s){let h=2166136261>>>0;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)>>>0;}h^=h>>>13;h=Math.imul(h,1274126177)>>>0;h^=h>>>16;return (h>>>0)/4294967296;}
+function fmtN(n){const neg=n<0;n=Math.abs(n);let s;
+ if(n<1000)s=String(Math.floor(n));
+ else{for(const[v,k]of[[1e15,'Kt'],[1e12,'T'],[1e9,'Mr'],[1e6,'M'],[1e3,'B']]){if(n>=v){const x=n/v;s=(x>=100?String(Math.floor(x)):x.toFixed(x>=10?1:2).replace(/\.?0+$/,'')).replace('.',',')+k;break;}}}
+ return (neg?'-':'')+s;}
+const fmt=n=>(n<0?'-₺':'₺')+fmtN(Math.abs(n));
+function fmtT(sec){sec=Math.max(0,Math.round(sec));const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),s=sec%60;return h?`${h} sa ${m} dk`:m?`${m} dk ${String(s).padStart(2,'0')} sn`:`${s} sn`;}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+const trUp=s=>s.toLocaleUpperCase('tr-TR');
+function roadKm(a,b){if(a===b)return 0;const toR=Math.PI/180,dLat=(b.lat-a.lat)*toR,dLon=(b.lon-a.lon)*toR;const h=Math.sin(dLat/2)**2+Math.cos(a.lat*toR)*Math.cos(b.lat*toR)*Math.sin(dLon/2)**2;return Math.round(2*6371*Math.asin(Math.sqrt(h))*1.25+10);}
+const MAPK=100,COSL=Math.cos(39*Math.PI/180);
+const proj=(lat,lon)=>[(lon-25.5)*MAPK*COSL,(42.45-lat)*MAPK];
+
+// İl / ilçe veri yapısı
+const PROV={},PROV_LIST=[];
+IL_VERI.forEach(a=>{const[pl,ad,rg,lat,lon,nf,bs,ds]=a;const o={pl,ad,rg,lat,lon,nf,bs:!!bs,ilce:ds.split(',')};PROV[pl]=o;PROV_LIST.push(o);});
+PROV_LIST.forEach(p=>{
+ p.km=p.pl===34?0:roadKm(PROV[34],p);
+ p.req=p.pl===34?1:clamp(1+Math.floor((p.km-110)/105),1,20);
+ p.cost=p.pl===34?0:Math.round((2500+p.nf*4)*(1+p.km/250)*(1+p.req*0.3)/100)*100;
+ [p.x,p.y]=proj(p.lat,p.lon);
+ const popF=0.55+Math.min(1,p.nf/2500)*0.5;
+ p.dist=p.ilce.map(ad=>{const h=hashF(p.ad+'|'+ad);let pot=ad==='Merkez'?80+h*20:12+h*70*(p.bs?1.05:0.9);pot=clamp(Math.round(pot*popF+(p.bs?6:0)),4,100);return{ad,pot};});
+ [...p.dist].sort((a,b)=>b.pot-a.pot).forEach((d,i)=>d.rank=i);
+ p.distMap={};p.dist.forEach(d=>p.distMap[d.ad]=d);
+});
+const DATA_CHECK=(()=>{let tot=0,mer=0;const dup=[];PROV_LIST.forEach(p=>{tot+=p.ilce.length;mer+=p.ilce.filter(x=>x==='Merkez').length;if(new Set(p.ilce).size!==p.ilce.length)dup.push(p.ad);});return{il:PROV_LIST.length,ilce:tot,merkez:mer,diger:tot-mer,dup};})();
+
+/* ============================ KAYIT ============================ */
+const SAVE_KEY='turkiye_otogar_tycoon_v1';
+function newGame(){return{v:1,money:6000,jeton:10,level:1,platforms:3,
+ fac:{bilet:1,bekleme:1,kapi:1},upg:{},
+ buses:[{id:1,t:'standart',r:'r1',w:0,l:1},{id:2,t:'ekonomik',r:'r2',w:0,l:1}],
+ routes:[{id:'r1',f:34,t:41,pm:1,rev:0,cost:0,trips:0,pax:0},{id:'r2',f:34,t:59,pm:1,rev:0,cost:0,trips:0,pax:0}],
+ cities:{34:{o:1,d:{}}},comp:{},conns:[],decor:[],
+ st:{pax:0,trips:0,earned:0,spent:0},q:{},boostUntil:0,freeBoostAt:0,nextId:3,nextR:3,day:0.33,ema:0,
+ set:{sound:1,q:'high',fps:0},lastSave:Date.now(),tut:0};}
+function deepMerge(a,b){for(const k in b){if(b[k]&&typeof b[k]==='object'&&!Array.isArray(b[k])&&a[k]&&typeof a[k]==='object'&&!Array.isArray(a[k]))deepMerge(a[k],b[k]);else a[k]=b[k];}return a;}
+function loadGame(){try{const raw=localStorage.getItem(SAVE_KEY);if(!raw)return null;const s=JSON.parse(raw);if(s&&s.v===1)return deepMerge(newGame(),s);}catch(e){}return null;}
+function saveGame(){if(!S)return;S.lastSave=Date.now();try{localStorage.setItem(SAVE_KEY,JSON.stringify(S));}catch(e){}}
+let S=loadGame();const FIRST_RUN=!S;if(!S)S=newGame();
+
+/* ============================ RUNTIME ============================ */
+const R={sat:70,satParts:{},lostPen:0,flow:{},rate:{},ticketQ:[],wait:{},absWait:{},pax:[],busAg:{},compAg:{},plat:[],acc:{},ticketAcc:0,paxRate:0,paxCount:0,
+ facG:{},platG:null,flagG:null,decorG:null,ovs:[],pickables:[],cars:[],econT:0,boardT:0,lastNet:0,mapOpen:false,sheet:null,sheetTab:null,sheetLock:0,selType:{},focusI:0,
+ hiddenAt:0,km:{}};
+for(let i=0;i<PLATFORM_SLOTS;i++)R.plat.push({bus:null});
+const F=id=>S.fac[id]||0, U=id=>S.upg[id]||0;
+const route=id=>S.routes.find(r=>r.id===id);
+const cityOpen=pl=>!!(S.cities[pl]&&S.cities[pl].o);
+const invCount=pl=>S.cities[pl]?Object.keys(S.cities[pl].d).length:0;
+function rKm(r){const k=r.f+'-'+r.t;return R.km[k]??(R.km[k]=roadKm(PROV[r.f],PROV[r.t]));}
+function cityState(pl){const p=PROV[pl];if(cityOpen(pl)){const n=invCount(pl);if(n===0)return'acik';if(n<p.ilce.length)return'gelisiyor';return'tamam';}return S.level>=p.req?'acilabilir':'kilitli';}
+const ST_TXT={kilitli:'Kilitli',acilabilir:'Açılabilir',acik:'Açılmış',gelisiyor:'Geliştiriliyor',tamam:'Tamamlanmış'};
+const ST_COL={kilitli:'#8a8f9c',acilabilir:'#ffcf3f',acik:'#3fc35a',gelisiyor:'#3d8bff',tamam:'#ff9f1c'};
+const levelTitle=l=>{let t='';for(const k in LEVEL_TITLES)if(l>=+k)t=LEVEL_TITLES[k];if(l>20)t+=' ★'+(l-20);return t;};
+
+/* ============================ EKONOMİ ============================ */
+const facMax=id=>id==='yonetim'?10:Math.min(10,5+F('yonetim'));
+const facCost=id=>Math.round(FAC[id].taban*Math.pow(1.75,F(id))/10)*10;
+const upgCost=id=>Math.round(UPG[id].taban*Math.pow(1.6,U(id))/10)*10;
+const platCost=()=>Math.round(2500*Math.pow(1.55,S.platforms-3)/10)*10;
+const platMax=()=>Math.min(PLATFORM_SLOTS,6+U('peron'));
+const fleetMax=()=>6+2*U('otobus');
+const waitCap=()=>40+35*F('bekleme')+40*U('yolcu');
+const ticketRate=()=>(0.6+0.5*F('bilet'))*(1+0.15*U('bilet'))*(1+0.04*U('personel'));
+const incMult=()=>(1+0.1*U('gelir'))*(Date.now()<S.boostUntil?2:1);
+const basePrice=km=>15+km*0.16;
+const busT=b=>BUS_TYPES[b.t];
+const busCap=b=>Math.round(busT(b).kap*(1+0.08*(b.l-1)));
+const busComfort=b=>busT(b).konfor+0.3*(b.l-1);
+const busSpeed=b=>busT(b).hiz*(1-b.w*0.25);
+const ticketPrice=(r,b)=>basePrice(rKm(r))*r.pm*(0.8+0.1*busComfort(b));
+const tripSec=(r,b)=>(14+rKm(r)/busSpeed(b)*12)*(1-0.05*U('sefer'))*(1-0.02*U('personel'));
+const fuelCost=(r,b)=>rKm(r)*2*busT(b).yakit*(1-0.04*F('yakit'));
+const maintCost=(r,b)=>rKm(r)*2*busT(b).bakim*(1-0.05*F('bakim'));
+const busValue=b=>Math.round(busT(b).fiyat*(0.6+0.15*(b.l-1))*(1-b.w*0.5));
+const repairCost=b=>Math.round(busT(b).fiyat*0.25*b.w);
+const busUpgCost=b=>Math.round(busT(b).fiyat*0.4*b.l);
+function hourFactor(){const h=S.day*24;if(h<5)return 0.35;if(h<7)return 0.7;if(h<10)return 1.3;if(h<17)return 1;if(h<21)return 1.3;return 0.6;}
+function compBonus(){let b=0;for(const c of COMPANIES)if(S.comp[c.id])b+=c.talep/100;return b;}
+function routeDemand(r){const d=PROV[r.t],o=PROV[r.f],km=rKm(r);
+ let base=0.08+Math.pow(d.nf/1000,0.55)*0.28;
+ if(cityOpen(r.t))base*=1.5;base*=1+0.04*invCount(r.t);
+ base*=(r.f===34?1:clamp(Math.pow(o.nf/3000,0.4),0.35,1.4))*(1+0.03*invCount(r.f));
+ base/=1+km/1600;base*=Math.pow(1/r.pm,1.7)*(0.5+R.sat/100)*hourFactor();
+ if(r.f===34)base*=(1+0.08*F('kapi'))*(1+0.1*F('taksi')+0.12*F('minibus'))*(1+compBonus());
+ return base;}
+function distTypes(di){return Object.keys(TT).filter(k=>di.pot>=TT[k].min);}
+const distBase=(p,di,t)=>Math.round((1200+di.pot*90)*(1+p.req*0.35)*TT[t].mult/10)*10;
+const distUpCost=(p,di,inv)=>Math.round(distBase(p,di,inv.t)*0.9*Math.pow(1.8,inv.l)/10)*10;
+const distInc=(p,di,inv)=>di.pot*0.04*TT[inv.t].gel*inv.l*(1+p.req*0.2);
+const distCap=inv=>TT[inv.t].kap+(inv.l-1);
+function cityCap(pl){const c=S.cities[pl];if(!c)return 0;let n=0;for(const k in c.d)n+=distCap(c.d[k]);return n;}
+function distInfo(p,di){const inv=S.cities[p.pl]&&S.cities[p.pl].d[di.ad];if(inv)return{st:'kurulu',inv};
+ const reqInv=Math.floor(di.rank/3),reqLvl=p.req+Math.floor(di.rank/6),c=[];
+ if(!cityOpen(p.pl))c.push(`Önce ${p.ad} ilini aç`);if(invCount(p.pl)<reqInv)c.push(`Bu ilde ${reqInv} ilçe terminali gerekli (${invCount(p.pl)}/${reqInv})`);if(S.level<reqLvl)c.push(`Seviye ${reqLvl} gerekli`);
+ return{st:c.length?'kilitli':'acilabilir',conds:c};}
+const connCost=p=>Math.round(1500*(1+p.req*0.3)/10)*10;
+const connInc=(p,a,b)=>(p.distMap[a].pot+p.distMap[b].pot)*0.012*(1+p.req*0.2);
+const routeOpenCost=(f,t)=>Math.round((400+roadKm(PROV[f],PROV[t])*6)/10)*10;
+
+function earn(cat,v){if(v<=0)return 0;v*=incMult();S.money+=v;S.st.earned+=v;R.flow[cat]=(R.flow[cat]||0)+v;qAdd('earn',v);return v;}
+function spendOp(cat,v){if(v<=0)return;S.money-=v;R.flow['-'+cat]=(R.flow['-'+cat]||0)+v;}
+function pay(cost){if(S.money<cost){toast('Yeterli paran yok! 💸 '+fmt(cost-S.money)+' eksik');sfx('err');return false;}S.money-=cost;S.st.spent+=cost;return true;}
+const facLvlSum=()=>{let n=0;for(const k in S.fac)n+=S.fac[k];return n;};
+const upgLvlSum=()=>{let n=0;for(const k in S.upg)n+=S.upg[k];return n;};
+const openedCities=()=>Object.keys(S.cities).filter(k=>S.cities[k].o).length;
+const totalDistricts=()=>{let n=0;for(const k in S.cities)n+=Object.keys(S.cities[k].d).length;return n;};
+function reservedPlatforms(){const set={};let idx=S.platforms-1;for(const c of COMPANIES){const st=S.comp[c.id];if(!st)continue;st.p=[];for(let i=0;i<c.peron;i++){st.p.push(idx);set[idx]=c.id;idx--;}}return set;}
+let RES={};
+
+/* ---- Görevler ---- */
+function levelTasks(L){const t=[];
+ t.push({k:'pax',h:Math.round(60*Math.pow(L,1.9)),ad:h=>`Toplam ${fmtN(h)} yolcu taşı`});
+ t.push({k:'earned',h:Math.round(4000*Math.pow(L,2.6)),ad:h=>`Toplam ${fmt(h)} kazan`});
+ if(L<=9)t.push({k:'platforms',h:Math.min(12,3+L),ad:h=>`${h} perona ulaş`});
+ t.push({k:'buses',h:Math.min(2+L+Math.floor(L/3),60),ad:h=>`Filonda ${h} otobüs olsun`});
+ t.push({k:'facLvls',h:3+L*3,ad:h=>`Tesis seviyeleri toplamı ${h} olsun`});
+ if(L>=2)t.push({k:'routes',h:Math.min(1+L,60),ad:h=>`${h} sefer hattın olsun`});
+ if(L>=2)t.push({k:'cities',h:Math.min(81,1+Math.floor(L/2)),ad:h=>`${h} il aç (İstanbul dahil)`});
+ if(L>=3)t.push({k:'districts',h:(L-2)*2,ad:h=>`${h} ilçe terminali kur`});
+ if(L>=4)t.push({k:'upgLvls',h:L*2,ad:h=>`Yükseltme seviyeleri toplamı ${h}`});
+ return t;}
+function taskVal(k){switch(k){case'pax':return S.st.pax;case'earned':return S.st.earned;case'platforms':return S.platforms;case'buses':return S.buses.length;case'facLvls':return facLvlSum();case'routes':return S.routes.length;case'cities':return openedCities();case'districts':return totalDistricts();case'upgLvls':return upgLvlSum();}return 0;}
+function dayKey(){const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();}
+function weekKey(){const d=new Date();const t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));const dn=t.getUTCDay()||7;t.setUTCDate(t.getUTCDate()+4-dn);const y=new Date(Date.UTC(t.getUTCFullYear(),0,1));return t.getUTCFullYear()+'-H'+Math.ceil(((t-y)/864e5+1)/7);}
+function dailyDefs(){const L=S.level;return[
+ {k:'pax',h:Math.round(50*(1+L*0.5)),ad:h=>`${h} yolcu taşı`,odul:{m:600*L,j:2}},
+ {k:'trips',h:3+L,ad:h=>`${h} sefer tamamla`,odul:{m:500*L,j:1}},
+ {k:'peron',h:1,ad:()=>'1 yeni peron aç',odul:{m:800*L,j:2}},
+ {k:'earn',h:Math.round(3000*Math.pow(L,1.8)),ad:h=>`${fmt(h)} kazan`,odul:{m:0,j:3}},
+ {k:'biz',h:1,ad:()=>'Bir işletme kur veya geliştir (kafe, restoran, market, otopark, VIP)',odul:{m:700*L,j:2}}];}
+function weeklyDefs(){const L=S.level;return[
+ {k:'routes',h:3,ad:()=>'3 şehir bağlantısı (sefer hattı) aç',odul:{m:5000*L,j:10}},
+ {k:'buses',h:10,ad:()=>'10 otobüs satın al',odul:{m:0,j:8,bus:1}},
+ {k:'district',h:1,ad:()=>'Bir ilçe terminali kur',odul:{m:4000*L,j:6,decor:1}},
+ {k:'pax',h:Math.round(1000*(1+L*0.3)),ad:h=>`${fmtN(h)} yolcu taşı`,odul:{m:8000*L,j:12}}];}
+function qCheck(){if(S.q.dk!==dayKey()){S.q.dk=dayKey();S.q.d={};S.q.dc={};S.q.dd=dailyDefs().map(d=>d.h);}
+ if(S.q.wk!==weekKey()){S.q.wk=weekKey();S.q.w={};S.q.wc={};S.q.wd=weeklyDefs().map(d=>d.h);}}
+function qAdd(k,v=1){if(!S.q.d)qCheck();if(['pax','trips','peron','earn','biz'].includes(k))S.q.d[k]=(S.q.d[k]||0)+v;if(k==='pax'||k==='routes'||k==='buses'||k==='district')S.q.w[k]=(S.q.w[k]||0)+v;}
+
+/* ============================ SES ============================ */
+let AC=null,ambNode=null;
+function audioInit(){if(AC||!S.set.sound)return;try{AC=new(window.AudioContext||window.webkitAudioContext)();startAmbient();}catch(e){AC=null;}}
+function tone(f,d,type='sine',v=0.12,f2){if(!AC||!S.set.sound)return;const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(0.001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+0.02);}
+function sfx(k){if(!AC||!S.set.sound)return;switch(k){
+ case'click':tone(660,0.06,'square',0.05);break;
+ case'coin':tone(988,0.08,'square',0.06);setTimeout(()=>tone(1319,0.14,'square',0.06),70);break;
+ case'build':tone(330,0.1,'triangle',0.12);setTimeout(()=>tone(494,0.1,'triangle',0.12),90);setTimeout(()=>tone(659,0.2,'triangle',0.12),180);break;
+ case'quest':[523,659,784,1047].forEach((f,i)=>setTimeout(()=>tone(f,0.15,'triangle',0.1),i*90));break;
+ case'level':[392,523,659,784,1047,1319].forEach((f,i)=>setTimeout(()=>tone(f,0.2,'square',0.07),i*100));break;
+ case'err':tone(200,0.18,'sawtooth',0.07,120);break;
+ case'engine':tone(70,0.9,'sawtooth',0.05,140);break;
+ case'horn':tone(392,0.25,'square',0.04);tone(494,0.25,'square',0.03);break;}}
+function startAmbient(){if(!AC||ambNode)return;const len=AC.sampleRate*2,buf=AC.createBuffer(1,len,AC.sampleRate),d=buf.getChannelData(0);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1);const src=AC.createBufferSource();src.buffer=buf;src.loop=true;const fl=AC.createBiquadFilter();fl.type='bandpass';fl.frequency.value=500;fl.Q.value=0.6;const g=AC.createGain();g.gain.value=S.set.sound?0.018:0;src.connect(fl);fl.connect(g);g.connect(AC.destination);src.start();ambNode=g;}
+function engineStart(){if(!AC||!S.set.sound)return;const t=AC.currentTime;
+ const o=AC.createOscillator(),o2=AC.createOscillator(),lp=AC.createBiquadFilter(),g=AC.createGain(),lfo=AC.createOscillator(),lg=AC.createGain();
+ o.type='sawtooth';o2.type='square';lp.type='lowpass';lp.frequency.value=420;lfo.frequency.value=9;lg.gain.value=6;lfo.connect(lg);lg.connect(o.frequency);
+ o.frequency.setValueAtTime(28,t);o.frequency.linearRampToValueAtTime(18,t+0.5);o.frequency.linearRampToValueAtTime(52,t+0.9);o.frequency.linearRampToValueAtTime(120,t+1.7);o.frequency.linearRampToValueAtTime(58,t+2.6);o.frequency.setValueAtTime(58,t+3.6);
+ o2.frequency.setValueAtTime(14,t);o2.frequency.linearRampToValueAtTime(26,t+0.9);o2.frequency.linearRampToValueAtTime(60,t+1.7);o2.frequency.linearRampToValueAtTime(29,t+2.6);
+ g.gain.setValueAtTime(0.001,t);g.gain.exponentialRampToValueAtTime(0.22,t+0.15);g.gain.setValueAtTime(0.22,t+3);g.gain.exponentialRampToValueAtTime(0.001,t+4.2);
+ o.connect(lp);o2.connect(lp);lp.connect(g);g.connect(AC.destination);[o,o2,lfo].forEach(x=>{x.start(t);x.stop(t+4.3);});
+ const len=AC.sampleRate*0.5,b=AC.createBuffer(1,len,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len);const n=AC.createBufferSource(),ng=AC.createGain(),nf=AC.createBiquadFilter();nf.type='highpass';nf.frequency.value=2000;n.buffer=b;ng.gain.value=0.08;n.connect(nf);nf.connect(ng);ng.connect(AC.destination);n.start(t+2.7);
+ setTimeout(()=>sfx('horn'),3000);}
+function setSound(on){S.set.sound=on?1:0;if(on)audioInit();if(ambNode)ambNode.gain.value=on?0.018:0;}
+
+/* ============================ 3D DÜNYA ============================ */
+let renderer,scene,camera,hemi,sunL,winMat,bulbMat,signTex,boardCanvas,boardTex;
+const camTarget={x:0,z:-8};let viewH=74;const CAMDIR=[1,1.1,1];
+const MATC={},GEO={};
+function M(c,o){const k=c+(o?JSON.stringify(o):'');return MATC[k]||(MATC[k]=new THREE.MeshLambertMaterial(Object.assign({color:c},o||{})));}
+function G(kind,...a){const k=kind+a.join(',');if(GEO[k])return GEO[k];let g;
+ if(kind==='b')g=new THREE.BoxGeometry(...a);else if(kind==='c')g=new THREE.CylinderGeometry(a[0],a[1],a[2],a[3]||10);else if(kind==='s')g=new THREE.SphereGeometry(a[0],a[1]||10,a[2]||8);else if(kind==='k')g=new THREE.ConeGeometry(a[0],a[1],a[2]||8);else if(kind==='p')g=new THREE.PlaneGeometry(a[0],a[1]);
+ return GEO[k]=g;}
+function mesh(geo,mat,x,y,z,par){const m=new THREE.Mesh(geo,mat);m.position.set(x||0,y||0,z||0);m.castShadow=true;m.receiveShadow=true;if(par)par.add(m);return m;}
+const box=(w,h,d,c,x,y,z,par)=>mesh(G('b',w,h,d),typeof c==='number'?M(c):c,x,y,z,par);
+const cyl=(rt,rb,h,c,x,y,z,par,seg)=>mesh(G('c',rt,rb,h,seg||10),typeof c==='number'?M(c):c,x,y,z,par);
+function flat(w,d,c,x,y,z,par){const m=mesh(G('p',w,d),typeof c==='number'?M(c):c,x,y,z,par);m.rotation.x=-Math.PI/2;m.castShadow=false;return m;}
+function textTex(lines,w,h,bg,fg,size){const cv=document.createElement('canvas');cv.width=w;cv.height=h;const x=cv.getContext('2d');x.fillStyle=bg;x.fillRect(0,0,w,h);x.fillStyle=fg;x.font=`900 ${size}px Arial`;x.textAlign='center';x.textBaseline='middle';lines.forEach((l,i)=>x.fillText(l,w/2,h/(lines.length+1)*(i+1)));const t=new THREE.CanvasTexture(cv);return t;}
+
+function init3D(){
+ const cv=$('#c3d');
+ renderer=new THREE.WebGLRenderer({canvas:cv,antialias:S.set.q==='high',powerPreference:'high-performance'});
+ renderer.setPixelRatio(S.set.q==='high'?Math.min(2,devicePixelRatio):1);
+ renderer.shadowMap.enabled=S.set.q==='high';renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+ scene=new THREE.Scene();scene.background=new THREE.Color(0x8fd3ff);scene.fog=new THREE.Fog(0x8fd3ff,260,520);
+ camera=new THREE.OrthographicCamera(-1,1,1,-1,1,1000);
+ hemi=new THREE.HemisphereLight(0xffffff,0x5d7a4a,0.75);scene.add(hemi);
+ sunL=new THREE.DirectionalLight(0xfff2d6,0.85);sunL.castShadow=true;sunL.shadow.mapSize.set(1024,1024);
+ const sc=sunL.shadow.camera;sc.left=-95;sc.right=95;sc.top=95;sc.bottom=-95;sc.near=1;sc.far=400;sunL.shadow.bias=-0.0008;
+ scene.add(sunL);scene.add(sunL.target);
+ winMat=new THREE.MeshLambertMaterial({color:0x8fc9ef,emissive:0xffd27a,emissiveIntensity:0});
+ bulbMat=new THREE.MeshBasicMaterial({color:0xdddddd});
+ buildWorld();onResize();
+}
+function onResize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);updateCam();}
+function updateCam(){const w=innerWidth,h=innerHeight,a=w/h;camera.left=-viewH*a/2;camera.right=viewH*a/2;camera.top=viewH/2;camera.bottom=-viewH/2;camera.updateProjectionMatrix();
+ const d=200,n=Math.hypot(...CAMDIR);camera.position.set(camTarget.x+CAMDIR[0]/n*d,CAMDIR[1]/n*d,camTarget.z+CAMDIR[2]/n*d);camera.lookAt(camTarget.x,0,camTarget.z);}
+
+function buildWorld(){
+ // Ada zemini
+ box(176,8,176,0x8a5a3c,0,-4.05,0,scene).receiveShadow=true;
+ box(176.4,1.4,176.4,0x6b4329,0,-7.5,0,scene);
+ flat(176,176,0x7fd06b,0,0.01,0,scene).receiveShadow=true;
+ // Su ve dağ dekoru (ada dışı)
+ flat(900,900,0x4fb7e8,0,-9,0,scene);
+ for(let i=0;i<9;i++){const a=i/9*Math.PI*2+0.3,r=150+((i*37)%30);const m=mesh(G('k',22+(i%3)*8,40+(i%4)*14,6),M(i%2?0x8c9aa8:0x7d8c99),Math.cos(a)*r,10,Math.sin(a)*r-30,scene);m.castShadow=false;const s=mesh(G('k',9+(i%3)*3,14,6),M(0xffffff),Math.cos(a)*r,10+(40+(i%4)*14)/2-4,Math.sin(a)*r-30,scene);s.castShadow=false;if(Math.sin(a)>0.3){m.visible=false;s.visible=false;}}
+ const asph=M(0x474b57),side=M(0xc9c4ba),line=M(0xffffff);
+ // Ana cadde (z=22)
+ flat(176,11,asph,0,0.03,22,scene);flat(176,1.6,side,0,0.05,28.3,scene);flat(176,1.6,side,0,0.05,15.7,scene);
+ for(let x=-84;x<84;x+=6)flat(3,0.35,line,x,0.06,22,scene);
+ // Arka yol (z=-55)
+ flat(176,7,asph,0,0.03,-56,scene);for(let x=-84;x<84;x+=6)flat(3,0.3,line,x,0.06,-56,scene);
+ // Otogar sahası
+ flat(98,26,0x5a5f6d,0,0.025,-5,scene);
+ flat(8,13,asph,-42,0.04,10,scene);flat(8,13,asph,42,0.04,10,scene);
+ for(let x=-40;x<=40;x+=5)flat(2.4,0.3,M(0xffd23f),x,0.05,3,scene);
+ // Giriş/çıkış tabelaları
+ const gT=textTex(['GİRİŞ'],128,64,'#2fa84a','#fff',34),cT=textTex(['ÇIKIŞ'],128,64,'#d63a2b','#fff',34);
+ [[-42,gT],[42,cT]].forEach(([x,t])=>{cyl(0.15,0.15,4,0x666666,x-4.6,2,16,scene);const s=mesh(G('b',3,1.5,0.2),new THREE.MeshLambertMaterial({map:t}),x-4.6,4.3,16,scene);s.rotation.y=Math.PI/4;});
+ // Arka yürüyüş yolu ve meydan
+ flat(9,30,0xd9d3c7,0,0.04,-45,scene);flat(96,4,0xd9d3c7,0,0.04,-32.5,scene);
+ buildTerminal();
+ R.platG=new THREE.Group();scene.add(R.platG);rebuildPlatforms();
+ for(const id in FAC)rebuildFac(id);
+ R.flagG=new THREE.Group();scene.add(R.flagG);rebuildFlags();
+ R.decorG=new THREE.Group();scene.add(R.decorG);rebuildDecor();
+ buildScenery();buildCars();
+}
+function buildTerminal(){const g=new THREE.Group();scene.add(g);
+ box(50,0.5,14,0xe8e2d6,0,0.25,-20.5,g);
+ box(50,4.5,0.6,0xf3efe6,-15,2.5,-27.3,g).scale.x=0.4;box(50,4.5,0.6,0xf3efe6,15,2.5,-27.3,g).scale.x=0.4;
+ box(0.6,4.5,14,0xf3efe6,-24.8,2.5,-20.5,g);box(0.6,4.5,14,0xf3efe6,24.8,2.5,-20.5,g);
+ for(let x=-24;x<=24;x+=6){cyl(0.35,0.35,6.2,0xffffff,x,3.3,-14.2,g);}
+ box(50,0.2,0.3,0xff8c42,0,6.3,-14.2,g);box(50,0.2,0.3,0xff8c42,0,6.3,-27.3,g);
+ const glass=new THREE.Mesh(G('b',50,0.15,13.4),new THREE.MeshLambertMaterial({color:0xaee3ff,transparent:true,opacity:0.28}));glass.position.set(0,6.4,-20.6);g.add(glass);
+ for(let x=-22;x<=22;x+=4.4)box(0.2,0.25,13.4,0xffffff,x,6.45,-20.6,g);
+ signTex=textTex(['İSTANBUL OTOGARI'],512,96,'#2b1a6b','#ffd23f',54);
+ const sg=mesh(G('b',22,3,0.4),new THREE.MeshLambertMaterial({map:signTex}),0,8.2,-27,g);
+ cyl(0.2,0.2,2,0x444444,-8,7,-27,g);cyl(0.2,0.2,2,0x444444,8,7,-27,g);
+ boardCanvas=document.createElement('canvas');boardCanvas.width=512;boardCanvas.height=256;boardTex=new THREE.CanvasTexture(boardCanvas);
+ const bd=mesh(G('b',10,5,0.3),new THREE.MeshBasicMaterial({map:boardTex}),-12,3.4,-14.6,g);bd.castShadow=false;
+ cyl(0.2,0.2,1.2,0x444444,-15,0.6,-14.6,g);cyl(0.2,0.2,1.2,0x444444,-9,0.6,-14.6,g);
+ drawBoard();
+}
+function drawBoard(){if(!boardCanvas)return;const x=boardCanvas.getContext('2d');x.fillStyle='#10142a';x.fillRect(0,0,512,256);x.fillStyle='#ffd23f';x.font='900 30px Arial';x.fillText('KALKIŞLAR',16,36);x.font='700 22px monospace';
+ const rs=S.routes.filter(r=>r.f===34).slice(0,6);rs.forEach((r,i)=>{x.fillStyle='#9fe8ff';x.fillText(trUp(PROV[r.t].ad).padEnd(14).slice(0,14),16,72+i*30);const bs=S.buses.filter(b=>b.r===r.id);let st='SEFER YOK',col='#888';for(const b of bs){const ag=R.busAg[b.id];if(ag&&ag.ph==='load'){st='PERON '+(ag.plat+1);col='#6ef08a';break;}if(ag&&ag.ph==='arrive'){st='YANAŞIYOR';col='#ffd23f';}else if(st==='SEFER YOK'&&bs.length){st='YOLDA';col='#ff9f6b';}}x.fillStyle=col;x.fillText(st,300,72+i*30);});
+ if(!rs.length){x.fillStyle='#aaa';x.fillText('Hat yok',16,80);}boardTex.needsUpdate=true;}
+const platX=i=>-33+i*6;
+function rebuildPlatforms(){const g=R.platG;while(g.children.length){g.remove(g.children[0]);}R.pickables=R.pickables.filter(o=>!(o.userData.pick&&o.userData.pick.type==='plat'));
+ RES=reservedPlatforms();
+ for(let i=0;i<PLATFORM_SLOTS;i++){const x=platX(i),own=i<S.platforms;
+  if(own){box(1,0.35,11,0xd8d2c4,x+3,0.18,-6.5,g);flat(0.25,11,M(0xffffff),x-3,0.06,-6.5,g);
+   box(5.6,0.25,7,RES[i]?0x3f6fd8:0xff8c42,x,6.1,-10.6,g);cyl(0.2,0.2,6,0xffffff,x+2.8,3,-8,g);
+   const nt=textTex([String(i+1)],64,64,RES[i]?'#3f6fd8':'#2b1a6b','#fff',44);const n=mesh(G('b',1.3,1.3,0.15),new THREE.MeshLambertMaterial({map:nt}),x+2.8,5.2,-7.3,g);n.castShadow=false;
+   for(let k=0;k<3;k++)box(0.5,0.45,1.6,0x6a3fe0,x+3.1,0.55,-11+k*2.2,g);
+  }else{const m=flat(5.4,10.6,new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:i===S.platforms?0.35:0.12}),x,0.05,-6.5,g);m.userData.pick={type:'plat'};R.pickables.push(m);}
+ }}
+function rebuildFlags(){const g=R.flagG;while(g.children.length)g.remove(g.children[0]);
+ const opened=Object.keys(S.cities).filter(k=>S.cities[k].o).map(Number).slice(0,28);
+ opened.forEach((pl,i)=>{const x=-40+i*3;cyl(0.08,0.08,4.5,0xdddddd,x,2.25,31,g);const p=PROV[pl];const t=textTex([String(pl).padStart(2,'0')],64,40,REGIONS[p.rg].renk,'#fff',26);const f=mesh(G('b',1.7,1.05,0.05),new THREE.MeshLambertMaterial({map:t}),x+0.9,3.9,31,g);f.castShadow=false;});
+}
+function rebuildDecor(){const g=R.decorG;while(g.children.length)g.remove(g.children[0]);
+ (S.decor||[]).forEach((d,i)=>{const x=-20+i*10,z=38;if(d==='cesme'){cyl(3,3.2,0.8,0xd9d3c7,x,0.4,z,g);flat(5.4,5.4,M(0x5fc3ff),x,0.82,z,g).scale.set(1,1,1);cyl(0.4,0.6,2.4,0xd9d3c7,x,1.6,z,g);mesh(G('s',0.9,10,8),M(0x9fe0ff),x,3,z,g);}else if(d==='heykel'){box(2,1.2,2,0x8a8f9c,x,0.6,z,g);box(1,2.5,1,0xffc21a,x,2.5,z,g);mesh(G('s',0.6,8,6),M(0xffc21a),x,4.1,z,g);}else{for(let k=0;k<6;k++)mesh(G('s',0.6,8,6),M([0xff6b8b,0xffd23f,0xb07cd8][k%3]),x-2+k*0.8,0.5,z+(k%2),g);}});}
+function makeTree(x,z,s,par){const g=new THREE.Group();cyl(0.25*s,0.35*s,1.6*s,0x8a5a3c,0,0.8*s,0,g,6);const col=[0x2f9e5b,0x3fb36a,0x2a8c4e][Math.floor(Math.abs(x*7+z*3))%3];mesh(G('k',1.6*s,3.2*s,7),M(col),0,2.8*s,0,g);mesh(G('k',1.2*s,2.4*s,7),M(col),0,4*s,0,g);g.position.set(x,0,z);par.add(g);return g;}
+function buildScenery(){const q=S.set.q==='high';
+ const spots=[];for(let i=0;i<(q?95:45);i++){const x=rnd(-84,84),z=rnd(-84,84);
+  const inYard=(x>-50&&x<50&&z>-60&&z<30)||(x>-75&&x<-48&&z>-22&&z<6)||(x>48&&x<72&&z>-22&&z<20)||(Math.abs(z-22)<8)||(Math.abs(z+56)<6)||(z>33&&z<42&&x>-30&&x<30);
+  if(!inYard)spots.push([x,z]);}
+ spots.forEach(([x,z])=>makeTree(x,z,rnd(0.8,1.3),scene));
+ // Şehir binaları
+ const cols=[0xf4a259,0x8cb6e0,0xe8e2d6,0xd97b6c,0xb5a0d8,0x9ad1a8];
+ const pos=[[-70,-72],[-56,-74],[-40,-72],[-24,-74],[24,-73],[40,-72],[58,-74],[72,-70],[-76,-40],[78,-40],[-78,46],[-62,50],[62,50],[78,46],[-30,62],[0,66],[30,62],[-50,72],[50,72]];
+ pos.forEach(([x,z],i)=>{const h=8+((i*53)%22),w=9+(i%3)*2;box(w,h,w,cols[i%cols.length],x,h/2,z,scene);
+  for(let y=2.5;y<h-1;y+=3){const m=mesh(G('b',w+0.1,1.1,w+0.1),winMat,x,y,z,scene);m.castShadow=false;}
+  box(w+0.6,0.6,w+0.6,0x6b6f80,x,h+0.3,z,scene);});
+ // Sokak lambaları
+ for(let x=-80;x<=80;x+=16){[29,15].forEach(z=>{cyl(0.12,0.15,5,0x555a66,x,2.5,z,scene,6);const b=mesh(G('s',0.45,8,6),bulbMat,x,5.1,z,scene);b.castShadow=false;});}
+ for(let x=-44;x<=44;x+=11){cyl(0.12,0.15,5,0x555a66,x,2.5,7.5,scene,6);mesh(G('s',0.45,8,6),bulbMat,x,5.1,7.5,scene).castShadow=false;}
+ // Bulutlar
+ R.clouds=[];for(let i=0;i<6;i++){const g=new THREE.Group();for(let k=0;k<4;k++){const s=mesh(G('s',3+k%2*1.5,8,6),M(0xffffff),k*3-4,(k%2)*1.2,0,g);s.castShadow=false;}g.position.set(rnd(-100,100),45+rnd(0,15),rnd(-100,60));scene.add(g);R.clouds.push(g);}
+}
+function makeCar(col){const g=new THREE.Group();box(1.9,1,3.8,col,0,0.75,0,g);box(1.7,0.8,2,0x2b3550,0,1.6,-0.2,g);[[-0.9,1.2],[0.9,1.2],[-0.9,-1.2],[0.9,-1.2]].forEach(([x,z])=>{const w=cyl(0.38,0.38,0.3,0x1d1d1d,x,0.38,z,g,8);w.rotation.z=Math.PI/2;});return g;}
+function buildCars(){const n=S.set.q==='high'?10:5;for(let i=0;i<n;i++){const dir=i%2?1:-1;const c=makeCar([0xffffff,0x2f6fe0,0xe94e3c,0xffd23f,0x3fb36a,0x333333][i%6]);c.position.set(rnd(-85,85),0,dir>0?24.5:19.5);c.rotation.y=dir>0?Math.PI/2:-Math.PI/2;scene.add(c);R.cars.push({m:c,dir,sp:rnd(9,15)});}}
+
+/* ---- Tesis modelleri ---- */
+function shopBox(g,w,d,h,col,roof,aw){box(w,h,d,col,0,h/2,0,g);box(w+0.6,0.4,d+0.6,roof,0,h+0.2,0,g);const wm=mesh(G('b',w*0.8,h*0.35,0.12),winMat,0,h*0.55,d/2+0.05,g);wm.castShadow=false;if(aw){box(w,0.15,1.6,aw,0,h*0.85,d/2+0.8,g);}}
+function plot(g,id){const t=textTex(['+'],128,128,'rgba(0,0,0,0)','#ffffff',100);const m=flat(7,7,new THREE.MeshBasicMaterial({map:t,transparent:true,opacity:0.8}),0,0.08,0,g);m.renderOrder=1;const r=flat(7.4,7.4,new THREE.MeshBasicMaterial({color:0x6a3fe0,transparent:true,opacity:0.25}),0,0.06,0,g);cyl(0.12,0.12,2.6,0x8a5a3c,2.8,1.3,2.8,g,6);box(1.6,1,0.15,0xffd23f,2.8,2.4,2.8,g);}
+function facBuild(id,l){const g=new THREE.Group();const[x,z]=FAC[id].pos;g.position.set(x,0,z);
+ if(!l){if(!['bilet','bekleme','kapi'].includes(id))plot(g,id);return g;}
+ const s=1+Math.min(l,10)*0.025;
+ switch(id){
+ case'bilet':for(let i=0;i<Math.min(6,l);i++){const bz=-3.5+i*1.5;box(1.1,1.1,1.2,0xff8c42,0,0.55+0.5,bz,g);box(1.2,0.12,1.3,0xffffff,0,1.65,bz,g);box(0.06,0.6,1,0x9fd8ff,0.58,2,bz,g);}break;
+ case'bekleme':{const rows=Math.min(6,1+l);for(let r=0;r<rows;r++){const rz=-2.8+r*1.25;box(16,0.35,0.6,0x3f6fd8,1,0.95,rz,g);box(16,0.6,0.12,0x2b4fa8,1,1.3,rz-0.3,g);}break;}
+ case'kapi':for(let i=0;i<Math.min(4,l+1);i++){const xx=(i-(Math.min(4,l+1)-1)/2)*2.4;box(0.25,3.6,0.4,0x6a3fe0,xx-1,2.3,0,g);box(0.25,3.6,0.4,0x6a3fe0,xx+1,2.3,0,g);box(2.3,0.35,0.4,0x6a3fe0,xx,4.1,0,g);}break;
+ case'guvenlik':for(let i=0;i<Math.min(3,l);i++){const xx=(i-(Math.min(3,l)-1)/2)*2.2;box(0.2,2.4,0.8,0x5a5f6d,xx-0.8,1.2,0,g);box(0.2,2.4,0.8,0x5a5f6d,xx+0.8,1.2,0,g);box(1.8,0.25,0.8,0xef4b4b,xx,2.4,0,g);}box(1.2,1,1.2,0x2b4fa8,3.6,0.5,0,g);break;
+ case'bagaj':shopBox(g,8,9,4*s,0xe8e2d6,0x3f6fd8);for(let i=0;i<Math.min(5,l);i++)box(1,0.7,1.4,0x8a5a3c,-3+i*1.5,0.35,5.6,g);box(6,0.3,1,0x333333,0,0.9,-5.3,g);break;
+ case'kafe':shopBox(g,7,6,3.4*s,0xfff3e0,0x8a5a3c,0xef4b4b);for(let i=0;i<Math.min(6,l+1);i++){const tx=-5+(i%3)*1.6,tz=4+Math.floor(i/3)*1.6;cyl(0.5,0.5,0.1,0xffffff,tx,0.9,tz,g,8);cyl(0.06,0.06,2.4,0x666666,tx,1.2,tz,g,5);mesh(G('k',1.2,0.6,8),M(i%2?0xef4b4b:0xffffff),tx,2.5,tz,g);}break;
+ case'restoran':{const fl=1+Math.floor(l/4);const h=3.6*fl;box(9,h,7,0xf4a259,0,h/2,0,g);box(9.6,0.5,7.6,0x7a3d1c,0,h+0.25,0,g);for(let f=0;f<fl;f++){const w=mesh(G('b',7.4,1.2,0.12),winMat,0,1.8+f*3.6,3.56,g);w.castShadow=false;}box(9,0.15,1.8,0x2fa84a,0,3,4.4,g);break;}
+ case'market':{const fl=1+Math.floor(l/4),h=3.6*fl;box(9,h,7,0x9ad1a8,0,h/2,0,g);box(9.6,0.5,7.6,0x2fa84a,0,h+0.25,0,g);const w=mesh(G('b',7.4,1.6,0.12),winMat,0,1.6,3.56,g);w.castShadow=false;box(5,1,0.3,0xffd23f,0,h-0.6,3.7,g);for(let i=0;i<Math.min(4,l);i++)box(0.8,0.8,1,0x6a3fe0,-3+i*2,0.4,5,g);break;}
+ case'tuvalet':shopBox(g,6,5,3*s,0x8cc8f0,0x2b4fa8);box(0.9,1.8,0.1,0xffffff,-1,1,2.56,g);box(0.9,1.8,0.1,0xff9ec4,1,1,2.56,g);break;
+ case'mescit':{box(7,3.6,7,0xf3efe6,0,1.8,0,g);mesh(G('s',2.6,14,8,0,Math.PI*2,0,Math.PI/2),M(0x4fb7e8),0,3.6,0,g);const mh=5+l*0.5;cyl(0.45,0.55,mh,0xf3efe6,3.2,mh/2,3.2,g,8);mesh(G('k',0.6,1.6,8),M(0x4fb7e8),3.2,mh+0.8,3.2,g);break;}
+ case'vip':{const h=4*s+l*0.2;box(8,h,7,0x2b2f4a,0,h/2,0,g);box(8.6,0.5,7.6,0xffc21a,0,h+0.25,0,g);const w=mesh(G('b',6.6,h*0.5,0.12),winMat,0,h*0.5,3.56,g);w.castShadow=false;box(2.6,0.2,3,0xb81d3a,0,0.12,5,g);break;}
+ case'otopark':{flat(16,20,0x5a5f6d,0,0.04,0,g);for(let i=-3;i<=3;i++)flat(0.2,4.5,M(0xffffff),i*2.2,0.06,-6,g);for(let i=-3;i<=3;i++)flat(0.2,4.5,M(0xffffff),i*2.2,0.06,6,g);const n=Math.min(12,2+l*2);for(let i=0;i<n;i++){const c=makeCar([0xffffff,0x2f6fe0,0xe94e3c,0xffd23f,0x3fb36a,0x777777][i%6]);c.position.set(-6.6+(i%6)*2.2+1.1,0,i<6?-6:6);c.scale.setScalar(0.85);g.add(c);}break;}
+ case'taksi':{box(8,0.2,3,0xffd23f,0,3,0,g);cyl(0.15,0.15,3,0x555555,-3.6,1.5,-1.2,g);cyl(0.15,0.15,3,0x555555,3.6,1.5,-1.2,g);const n=Math.min(6,l+1);for(let i=0;i<n;i++){const c=makeCar(0xffd23f);c.position.set(-4+i*1.6,0,2.4);c.rotation.y=Math.PI/2;c.scale.setScalar(0.7);g.add(c);}break;}
+ case'minibus':{box(9,0.2,3,0x3fb36a,0,3,0,g);cyl(0.15,0.15,3,0x555555,-4,1.5,-1.2,g);cyl(0.15,0.15,3,0x555555,4,1.5,-1.2,g);const n=Math.min(4,l);for(let i=0;i<n;i++){const b=makeBus('minibus',0xf5f5f5);b.position.set(-4+i*2.6,0,3);b.scale.setScalar(0.6);g.add(b);}break;}
+ case'bakim':{const h=6*s;box(14,h,14,0xd9d3c7,0,h/2,0,g);box(14.6,0.5,14.6,0x3f6fd8,0,h+0.25,0,g);for(let i=0;i<Math.min(3,1+Math.floor(l/3));i++)box(3.4,4,0.2,0x8a8f9c,-4.6+i*4.6,2,7.05,g);break;}
+ case'yakit':{box(12,0.4,8,0xef4b4b,0,5,0,g);for(const xx of[-4.5,4.5])cyl(0.3,0.3,5,0xffffff,xx,2.5,0,g);for(let i=0;i<Math.min(4,1+Math.floor(l/2));i++){box(0.8,1.6,0.8,0x2fa84a,-3+i*2,0.8,0,g);}flat(12,8,0x5a5f6d,0,0.04,0,g);break;}
+ case'personel':{const h=3.4*(1+Math.floor(l/3));box(8,h,6,0xb5a0d8,0,h/2,0,g);box(8.6,0.4,6.6,0x6a3fe0,0,h+0.2,0,g);for(let y=1.6;y<h;y+=3.4){const w=mesh(G('b',6.4,1,0.12),winMat,0,y,3.06,g);w.castShadow=false;}break;}
+ case'yonetim':{const h=6+l*1.7;box(8,h,8,0x8cb6e0,0,h/2,0,g);for(let y=2;y<h-0.5;y+=2.2){const w=mesh(G('b',8.1,0.9,8.1),winMat,0,y,0,g);w.castShadow=false;}box(8.6,0.6,8.6,0x2b4fa8,0,h+0.3,0,g);cyl(0.1,0.1,3,0xcccccc,2,h+1.8,2,g,5);break;}
+ case'reklam':for(let i=0;i<Math.min(4,l);i++){const bx=(i%2)*6-3,bz=Math.floor(i/2)*-5;cyl(0.25,0.25,5,0x666666,bx,2.5,bz,g,6);const t=textTex(['REKLAM',['İÇECEK','TATİL','ÇAY','KAHVE'][i]],256,128,['#ff6b8b','#3d8bff','#ffae00','#2fa84a'][i],'#fff',38);const b=mesh(G('b',5,2.6,0.25),new THREE.MeshLambertMaterial({map:t}),bx,5.8,bz,g);b.rotation.y=Math.PI/4;}break;
+ }
+ return g;}
+function rebuildFac(id){if(R.facG[id]){scene.remove(R.facG[id]);const i=R.pickables.indexOf(R.facG[id]);if(i>=0)R.pickables.splice(i,1);}
+ const g=facBuild(id,F(id));g.userData.pick={type:'fac',id};scene.add(g);R.facG[id]=g;R.pickables.push(g);}
+
+/* ---- Otobüs modeli ---- */
+function makeBus(t,color){const T=BUS_TYPES[t],g=new THREE.Group(),L=T.len,W=2.5,H=T.h;
+ box(W,H-0.7,L,color,0,0.35+(H-0.7)/2+0.2,0,g);
+ const wb=box(W+0.06,0.9,L*0.78,0x23324a,0,H-1.05,-0.4,g);wb.castShadow=false;
+ if(T.cift){box(W+0.06,0.8,L*0.78,0x23324a,0,H-2.25,-0.4,g).castShadow=false;}
+ box(W*0.92,1.1,0.12,0x23324a,0,H-1.2,L/2+0.02,g).castShadow=false;
+ box(W*0.8,0.12,L*0.7,T.altin||T.ozel?0xffc21a:0xffffff,0,H-0.12,0,g);
+ box(W+0.04,0.3,L,T.ozel?0xffffff:T.altin?0xffc21a:0xffffff,0,1.1,0,g).castShadow=false;
+ for(const zz of[L/2-1.8,-L/2+1.8])for(const xx of[-W/2,W/2]){const w=cyl(0.52,0.52,0.4,0x1d1d1d,xx,0.52,zz,g,10);w.rotation.z=Math.PI/2;}
+ [-0.8,0.8].forEach(xx=>{const h=mesh(G('b',0.5,0.3,0.08),bulbMat,xx,0.9,L/2+0.05,g);h.castShadow=false;});
+ return g;}
+
+/* ---- Yolcu modeli ---- */
+const PAX_COLS=[0xef4b4b,0x3d8bff,0x3fc35a,0xffd23f,0xb07cd8,0xff8c42,0x2bb3c0,0xffffff,0xff6b8b];
+const paxPool=[];
+function makePaxMesh(){const g=new THREE.Group();const c=PAX_COLS[Math.floor(Math.random()*PAX_COLS.length)];cyl(0.27,0.33,0.95,c,0,0.75,0,g,7);mesh(G('s',0.23,8,6),M([0xf1c27d,0xe0ac69,0xc68642,0x8d5524][Math.floor(Math.random()*4)]),0,1.45,0,g);if(Math.random()<0.4)box(0.35,0.45,0.25,0x5a3d2b,0.3,0.6,-0.1,g);g.children.forEach(m=>m.castShadow=false);return g;}
+function getPaxMesh(){const m=paxPool.pop()||makePaxMesh();m.visible=true;scene.add(m);return m;}
+function freePaxMesh(m){scene.remove(m);paxPool.push(m);}
+
+/* ============================ SİMÜLASYON ============================ */
+const maxVis=()=>S.set.q==='high'?90:40;
+let visCount=0;
+const BOOTH=i=>({x:-20.2,z:-25.5+i*1.5});
+const nBooth=()=>Math.max(1,Math.min(6,F('bilet')));
+function seatPos(){const rows=Math.min(6,1+F('bekleme'));const r=Math.floor(Math.random()*rows);return{x:4+1+rnd(-7.5,7.5),z:-21-2.8+r*1.25+0.45};}
+function spawnPassenger(rid){
+ if(R.ticketQ.length>=60){R.lostPen=Math.min(20,R.lostPen+0.4);return;}
+ const p={r:rid,st:'queue',m:null,wp:[],sp:rnd(2.6,3.4)*(1+0.04*F('kapi'))};
+ if(visCount<maxVis()){p.m=getPaxMesh();visCount++;
+  const srcs=[[rnd(-3,3),-58]];if(F('taksi'))srcs.push([-14+rnd(-3,3),-48]);if(F('minibus'))srcs.push([14+rnd(-3,3),-48]);if(F('otopark'))srcs.push([-60+rnd(-5,5),-2]);
+  const s=srcs[Math.floor(Math.random()*srcs.length)];p.m.position.set(s[0],0,s[1]);
+  if(s[0]<-40)p.wp.push({x:s[0],z:-32.5});
+  p.wp.push({x:rnd(-1.5,1.5),z:-33},{x:rnd(-1,1),z:-27.3},{x:rnd(-6,-3),z:-25});p.st='walkIn';}
+ else R.ticketQ.push(p);
+ R.pax.push(p);}
+function queueSlot(i){const nb=nBooth(),b=i%nb,rank=Math.floor(i/nb);const bp=BOOTH(b);return{x:bp.x+1.2+rank*0.8,z:bp.z};}
+function processTickets(dt){R.ticketAcc+=ticketRate()*dt;
+ while(R.ticketAcc>=1&&R.ticketQ.length){R.ticketAcc-=1;const p=R.ticketQ.shift();R.paxCount++;
+  earn('kafe',F('kafe')*0.8);earn('restoran',F('restoran')*1.3);earn('market',F('market')*0.6);earn('vip',F('vip')*0.5);
+  const tw=totalWaiting();if(tw>=waitCap()||!route(p.r)){R.lostPen=Math.min(20,R.lostPen+0.4);removePax(p);continue;}
+  (R.wait[p.r]||(R.wait[p.r]=[])).push(p);
+  if(p.m){p.st='toSeat';const s=seatPos();p.wp=[s];}else p.st='wait';}
+ if(R.ticketAcc>3)R.ticketAcc=3;}
+function totalWaiting(){let n=0;for(const k in R.wait)n+=R.wait[k].length;return n;}
+function removePax(p){if(p.m){freePaxMesh(p.m);visCount--;p.m=null;}p.st='done';}
+function updatePax(dt){let qi=0;
+ for(const p of R.pax){if(p.st==='done'||!p.m)continue;
+  if(p.st==='queue'){const s=queueSlot(qi);p.wp=[s];}
+  if(p.wp.length){const t=p.wp[0],pos=p.m.position,dx=t.x-pos.x,dz=t.z-pos.z,d=Math.hypot(dx,dz),st=p.sp*dt;
+   if(d<=st){pos.x=t.x;pos.z=t.z;p.wp.shift();if(!p.wp.length){if(p.st==='walkIn'){p.st='queue';R.ticketQ.push(p);}else if(p.st==='toBus'){p.boarded=true;removePax(p);continue;}}}
+   else{pos.x+=dx/d*st;pos.z+=dz/d*st;p.m.rotation.y=Math.atan2(dx,dz);p.m.position.y=Math.abs(Math.sin(performance.now()/120+pos.x))*0.12;}}
+  if(p.st==='queue')qi++;}
+ // ticketQ sırasını yeniden hesapla (görsel indeks)
+ if(Math.random()<0.05)R.pax=R.pax.filter(p=>p.st!=='done');}
+
+// --- Otobüsler ---
+function busAgent(b){let ag=R.busAg[b.id];if(!ag){ag=R.busAg[b.id]={id:b.id,ph:'trip',t:rnd(1,10),plat:-1,path:null,pi:0,load:[],lt:0,dur:20,onTrip:false,mesh:null,mt:b.t};}return ag;}
+function ensureBusMesh(ag,b){if(ag.mesh&&ag.mt===b.t&&ag.ml===b.l)return;if(ag.mesh)scene.remove(ag.mesh);ag.mesh=makeBus(b.t,busT(b).renk);ag.mt=b.t;ag.ml=b.l;ag.mesh.visible=false;ag.mesh.userData.pick={type:'bus',id:b.id};scene.add(ag.mesh);R.pickables.push(ag.mesh);}
+function dropBusMesh(ag){if(ag.mesh){scene.remove(ag.mesh);const i=R.pickables.indexOf(ag.mesh);if(i>=0)R.pickables.splice(i,1);ag.mesh=null;}}
+function freePlatform(){for(let i=0;i<S.platforms;i++)if(!RES[i]&&!R.plat[i].bus)return i;return -1;}
+function arrivePath(p){const x=platX(p);return[{x:-96,z:24.5},{x:-42,z:24.5},{x:-42,z:3},{x:x,z:3},{x:x,z:-6}];}
+function leavePath(p){const x=platX(p);return[{x:x,z:3,rev:1},{x:42,z:3},{x:42,z:24.5},{x:96,z:24.5}];}
+function moveAlong(ag,dt,speed){const m=ag.mesh,t=ag.path[ag.pi],dx=t.x-m.position.x,dz=t.z-m.position.z,d=Math.hypot(dx,dz),st=speed*dt;
+ if(d>0.01){let ang=Math.atan2(dx,dz);if(t.rev)ang+=Math.PI;let da=ang-m.rotation.y;while(da>Math.PI)da-=Math.PI*2;while(da<-Math.PI)da+=Math.PI*2;m.rotation.y+=da*Math.min(1,dt*8);}
+ if(d<=st){m.position.x=t.x;m.position.z=t.z;ag.pi++;return ag.pi>=ag.path.length;}
+ m.position.x+=dx/d*st;m.position.z+=dz/d*st;return false;}
+function originActiveSet(){const by={},act={};for(const b of S.buses){const r=route(b.r);if(!r||r.f===34)continue;(by[r.f]||(by[r.f]=[])).push(b.id);}
+ for(const f in by){const cap=cityCap(+f);by[f].forEach((id,i)=>{if(i<cap)act[id]=1;});}return act;}
+let ACTIVE_ABS={};
+function busStatus(b){const ag=R.busAg[b.id];const r=route(b.r);if(!r)return'Boşta (hat atanmamış)';
+ if(r.f!==34&&!ACTIVE_ABS[b.id])return`Kapasite yok: ${PROV[r.f].ad} ilinde terminal kur`;
+ if(!ag)return'Hazırlanıyor';switch(ag.ph){case'trip':return ag.waitPlat?'Boş peron bekliyor':ag.onTrip?`Seferde (%${Math.round((1-ag.t/ag.dur)*100)})`:'Terminale geliyor';case'arrive':return'Perona yanaşıyor';case'load':return`Yolcu alıyor (${ag.boardN||0}/${busCap(b)})`;case'leave':return'Terminalden çıkıyor';case'aload':return`${PROV[r.f].ad} terminalinde yolcu alıyor`;}return'';}
+function completeTrip(b,r){S.st.trips++;r.trips++;qAdd('trips');}
+function departBus(b,r,pax,pos){const price=ticketPrice(r,b);const rev=earn('bilet',pax*price);const fc=fuelCost(r,b),mc=maintCost(r,b);spendOp('yakit',fc);spendOp('bakim',mc);
+ r.rev+=rev;r.cost+=fc+mc;r.pax+=pax;S.st.pax+=pax;qAdd('pax',pax);b.w=Math.min(1,b.w+rKm(r)*2/40000*(1-0.07*F('bakim')));
+ if(pos&&rev>0)popupAt(pos,'+'+fmt(rev));return rev;}
+function updateBuses(dt){
+ for(const b of S.buses){const r=route(b.r);const ag=busAgent(b);
+  if(!r){if(ag.plat>=0&&R.plat[ag.plat].bus===ag.id)R.plat[ag.plat].bus=null;ag.plat=-1;if(ag.mesh)ag.mesh.visible=false;ag.ph='trip';ag.t=2;ag.onTrip=false;continue;}
+  if(r.f!==34){// soyut sefer (İstanbul dışı merkez)
+   if(ag.mesh){dropBusMesh(ag);}if(ag.plat>=0&&R.plat[ag.plat].bus===ag.id)R.plat[ag.plat].bus=null;ag.plat=-1;
+   if(!ACTIVE_ABS[b.id]){ag.ph='idle';continue;}
+   if(ag.ph!=='aload'&&ag.ph!=='trip'){ag.ph='aload';ag.lt=0;}
+   if(ag.ph==='aload'){ag.lt+=dt;if(ag.lt>=8){const w=R.absWait[r.id]||0,n=Math.min(busCap(b),Math.floor(w));R.absWait[r.id]=w-n;departBus(b,r,n,null);ag.ph='trip';ag.dur=ag.t=tripSec(r,b);ag.onTrip=true;}}
+   else{ag.t-=dt;if(ag.t<=0){if(ag.onTrip)completeTrip(b,r);ag.onTrip=false;ag.ph='aload';ag.lt=0;}}
+   continue;}
+  ensureBusMesh(ag,b);
+  switch(ag.ph){
+  case'idle':ag.ph='trip';ag.t=1;break;
+  case'trip':ag.t-=dt;if(ag.t<=0){if(ag.onTrip){completeTrip(b,r);ag.onTrip=false;}
+    const p=freePlatform();if(p<0){ag.t=1;ag.waitPlat=true;break;}
+    ag.waitPlat=false;R.plat[p].bus=ag.id;ag.plat=p;ag.path=arrivePath(p);ag.pi=1;ag.mesh.position.set(ag.path[0].x,0,ag.path[0].z);ag.mesh.rotation.y=Math.PI/2;ag.mesh.visible=true;ag.ph='arrive';}break;
+  case'arrive':if(moveAlong(ag,dt,17)){ag.ph='load';ag.lt=0;ag.boardN=0;ag.pick=0;sfx('horn');}break;
+  case'load':{ag.lt+=dt;ag.pick-=dt;const cap=busCap(b);
+    if(ag.pick<=0&&ag.boardN<cap&&ag.lt<6){ag.pick=0.5;const w=R.wait[r.id]||[];while(w.length&&ag.boardN<cap){const p=w.shift();ag.boardN++;if(p.m){p.st='toBus';const x=platX(ag.plat);p.wp=[{x:x+1.8+rnd(-0.4,0.4),z:-14.8},{x:x+1.6,z:-11.8}];ag.load.push(p);}else{p.st='done';}}}
+    const maxL=14*(1-0.06*F('bagaj')),walking=ag.load.some(p=>p.st==='toBus');
+    if((ag.lt>3&&!walking&&(ag.boardN>=cap||ag.lt>6))||ag.lt>maxL){ag.load.forEach(p=>{if(p.st==='toBus')removePax(p);});ag.load=[];
+     const pos=ag.mesh.position.clone();pos.y=4;departBus(b,r,ag.boardN,pos);sfx('engine');
+     ag.path=leavePath(ag.plat);ag.pi=0;ag.ph='leave';}
+    break;}
+  case'leave':{const done=moveAlong(ag,dt,17);if(ag.pi>=1&&ag.plat>=0){if(R.plat[ag.plat].bus===ag.id)R.plat[ag.plat].bus=null;ag.plat=-1;}
+    if(done){ag.mesh.visible=false;ag.ph='trip';ag.dur=ag.t=tripSec(r,b);ag.onTrip=true;}break;}
+  }}
+ // Satılan otobüslerin temizliği
+ for(const id in R.busAg){if(!S.buses.find(b=>b.id==id)){const ag=R.busAg[id];if(ag.plat>=0&&R.plat[ag.plat].bus===ag.id)R.plat[ag.plat].bus=null;ag.load.forEach(p=>{if(p.st==='toBus')removePax(p);});dropBusMesh(ag);delete R.busAg[id];}}
+}
+// --- Firma otobüsleri ---
+function updateCompanies(dt){
+ for(const c of COMPANIES){const st=S.comp[c.id];let ag=R.compAg[c.id];
+  if(!st){if(ag){dropBusMesh(ag);if(ag.plat>=0&&R.plat[ag.plat].bus==='c'+c.id)R.plat[ag.plat].bus=null;delete R.compAg[c.id];}continue;}
+  if(!ag){ag=R.compAg[c.id]={ph:'trip',t:rnd(2,8),plat:-1,mesh:makeBus('turizm',c.renk)};ag.mesh.visible=false;scene.add(ag.mesh);}
+  switch(ag.ph){
+  case'trip':ag.t-=dt;if(ag.t<=0){const ps=(st.p||[]).filter(i=>i<S.platforms&&!R.plat[i].bus);if(!ps.length){ag.t=1;break;}const p=ps[0];ag.plat=p;R.plat[p].bus='c'+c.id;ag.path=arrivePath(p);ag.pi=1;ag.mesh.position.set(-96,0,24.5);ag.mesh.rotation.y=Math.PI/2;ag.mesh.visible=true;ag.ph='arrive';}break;
+  case'arrive':if(moveAlong(ag,dt,17)){ag.ph='load';ag.lt=0;}break;
+  case'load':ag.lt+=dt;if(ag.lt>6){const pax=Math.round(25+c.marka*5);const v=earn('komisyon',pax*basePrice(300)*c.kom/100);const pos=ag.mesh.position.clone();pos.y=4;popupAt(pos,'+'+fmt(v));ag.path=leavePath(ag.plat);ag.pi=0;ag.ph='leave';}break;
+  case'leave':{const done=moveAlong(ag,dt,17);if(ag.pi>=1&&ag.plat>=0){if(R.plat[ag.plat].bus==='c'+c.id)R.plat[ag.plat].bus=null;ag.plat=-1;}if(done){ag.mesh.visible=false;ag.ph='trip';ag.t=Math.max(8,120/c.sefer);}break;}
+  }}}
+// --- Ekonomi tiki (1 sn) ---
+function econTick(){
+ qCheck();
+ // talep
+ for(const r of S.routes){const d=routeDemand(r);R.acc[r.id]=(R.acc[r.id]||0)+d;
+  if(r.f===34){let n=Math.floor(R.acc[r.id]);R.acc[r.id]-=n;while(n-->0)spawnPassenger(r.id);}
+  else{const a=Math.floor(R.acc[r.id]);R.acc[r.id]-=a;R.absWait[r.id]=Math.min(250,(R.absWait[r.id]||0)+a);}}
+ // pasif gelirler
+ R.paxRate=R.paxRate*0.9+R.paxCount*0.1;R.paxCount=0;
+ earn('otopark',F('otopark')*1.2*(1+R.paxRate*0.4));earn('reklam',F('reklam')*1.0*(1+R.paxRate*0.3));
+ let di=0;for(const pl in S.cities){const p=PROV[pl];for(const k in S.cities[pl].d)di+=distInc(p,p.distMap[k],S.cities[pl].d[k]);}earn('ilce',di);
+ let ci=0;for(const c of S.conns){const p=PROV[c.pl];ci+=connInc(p,c.a,c.b);}earn('baglanti',ci);
+ for(const c of COMPANIES)if(S.comp[c.id])earn('kira',c.kira/60);
+ // giderler
+ const lm=1+S.level*0.12,fl=facLvlSum();
+ spendOp('personel',(0.8+0.25*fl+0.4*S.platforms)*(1-0.05*U('personel'))*lm);
+ spendOp('elektrik',(0.3+0.15*S.platforms+0.08*fl)*lm);spendOp('temizlik',(0.2+0.06*fl)*lm);
+ // memnuniyet
+ const tw=totalWaiting(),wc=waitCap();const cnt=S.buses.length||1;let pm=0,cf=0;for(const r of S.routes)pm+=r.pm;pm/=S.routes.length||1;for(const b of S.buses)cf+=busComfort(b);cf/=cnt;
+ const built=Object.keys(FAC).filter(k=>F(k)>0).length;
+ const p={temizlik:clamp01(0.35+0.09*F('tuvalet')+0.04*F('personel')+0.02*U('personel')),bekleme:clamp01(1-clamp01(tw/wc)*0.7-clamp01(R.ticketQ.length/60)*0.3),fiyat:clamp01(1.25-pm*0.5),konfor:clamp01(0.25+cf/5*0.4+0.03*F('bekleme')+0.04*U('konfor')+0.03*F('vip')),hizmet:clamp01(0.2+built/19*0.6+0.02*F('guvenlik')+0.015*F('mescit')+0.01*F('bagaj'))};
+ R.satParts=p;R.lostPen*=0.97;
+ R.sat=clamp(100*(p.temizlik*0.2+p.bekleme*0.25+p.fiyat*0.2+p.konfor*0.2+p.hizmet*0.15)+U('memnun')*3-R.lostPen,5,100);
+ // akış oranları
+ let net=0;for(const k in R.flow){R.rate[k]=(R.rate[k]||0)*0.95+R.flow[k]*0.05;net+=k[0]==='-'?-R.flow[k]:R.flow[k];}for(const k in R.rate)if(!(k in R.flow))R.rate[k]*=0.95;R.flow={};
+ S.ema=S.ema*0.98+net*0.02;
+ ACTIVE_ABS=originActiveSet();
+}
+
+/* ============================ OVERLAY & ETKİLEŞİM ============================ */
+const _v=new THREE.Vector3();
+function toScreen(x,y,z){_v.set(x,y,z).project(camera);return{x:(_v.x+1)/2*innerWidth,y:(1-_v.y)/2*innerHeight,ok:_v.z<1&&_v.z>-1};}
+function popupAt(pos,txt,red){const s=toScreen(pos.x,pos.y,pos.z);if(s.x<-50||s.x>innerWidth+50||s.y<0||s.y>innerHeight)return;const el=document.createElement('div');el.className='pop'+(red?' red':'');el.textContent=txt;el.style.left=s.x+'px';el.style.top=s.y+'px';document.body.appendChild(el);setTimeout(()=>el.remove(),1600);if(Math.random()<0.4)sfx('coin');}
+function buildOverlays(){const ov=$('#ov');ov.innerHTML='';R.ovs=[];
+ for(const id in FAC){const el=document.createElement('div');el.className='ovb';el.dataset.a='facInfo';el.dataset.id=id;ov.appendChild(el);R.ovs.push({el,id,kind:'fac'});}
+ const el=document.createElement('div');el.className='ovb';el.dataset.a='plat';ov.appendChild(el);R.ovs.push({el,kind:'plat'});}
+function updateOverlays(){const zoomed=viewH<62;
+ for(const o of R.ovs){let txt='',cls='ovb',show=true,x,y=5,z;
+  if(o.kind==='fac'){const f=FAC[o.id],l=F(o.id);[x,z]=f.pos;if(o.id==='bilet'||o.id==='bekleme'||o.id==='kapi')y=7;
+   if(S.level<f.lvl){show=zoomed;txt=`🔒 ${f.ik} Sv.${f.lvl}`;cls+=' badge';}
+   else if(!l){const c=facCost(o.id);txt=`${f.ik} ${fmt(c)}`;cls+=S.money>=c?' ok':' no';}
+   else{const can=l<facMax(o.id)&&S.money>=facCost(o.id);show=zoomed||can;txt=`${f.ik} Sv.${l}${can?' ⬆':''}`;cls+=' badge'+(can?' up':'');}
+  }else{if(S.platforms>=PLATFORM_SLOTS){show=false;}else{x=platX(S.platforms);z=-6;y=2;const lim=S.platforms>=platMax();txt=lim?`🔒 Peron sınırı`:`🚏 + ${fmt(platCost())}`;cls+=lim?' no':S.money>=platCost()?' ok':' no';}}
+  if(!show){o.el.style.display='none';continue;}
+  const s=toScreen(x,y,z);if(!s.ok||s.x<-60||s.x>innerWidth+60||s.y<40||s.y>innerHeight-60){o.el.style.display='none';continue;}
+  o.el.style.display='';o.el.style.left=s.x+'px';o.el.style.top=s.y+'px';if(o.el.className!==cls)o.el.className=cls;if(o.el._t!==txt){o.el.textContent=txt;o.el._t=txt;}}}
+const ray=new THREE.Raycaster(),ndc=new THREE.Vector2();
+function pick3D(cx,cy){ndc.set(cx/innerWidth*2-1,-(cy/innerHeight)*2+1);ray.setFromCamera(ndc,camera);const hits=ray.intersectObjects(R.pickables,true);
+ for(const h of hits){let o=h.object;while(o&&!o.userData.pick)o=o.parent;if(o&&o.visible!==false){const pk=o.userData.pick;if(pk.type==='fac')openFacModal(pk.id);else if(pk.type==='plat')buyPlatform();else if(pk.type==='bus'){const b=S.buses.find(x=>x.id===pk.id);if(b){const r=route(b.r);toast(`🚌 #${b.id} ${busT(b).ad} · ${r?PROV[r.f].ad+' – '+PROV[r.t].ad:'Hat yok'} · ${busStatus(b)}`);}}sfx('click');return;}}}
+// Kamera kontrolleri
+const ptrs=new Map();let dragMoved=0,pinchD=0,lastTap=0;
+function initControls(){const cv=$('#c3d');
+ cv.addEventListener('pointerdown',e=>{audioInit();cv.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY});dragMoved=0;if(ptrs.size===2){const[a,b]=[...ptrs.values()];pinchD=Math.hypot(a.x-b.x,a.y-b.y);}});
+ cv.addEventListener('pointermove',e=>{const p=ptrs.get(e.pointerId);if(!p)return;const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;
+  if(ptrs.size===1){dragMoved+=Math.abs(dx)+Math.abs(dy);pan(dx,dy);}
+  else if(ptrs.size===2){const[a,b]=[...ptrs.values()];const d=Math.hypot(a.x-b.x,a.y-b.y);if(pinchD>0){zoomBy(pinchD/d);}pinchD=d;dragMoved+=99;}});
+ const up=e=>{const p=ptrs.get(e.pointerId);ptrs.delete(e.pointerId);if(ptrs.size<2)pinchD=0;if(p&&ptrs.size===0&&dragMoved<10)pick3D(e.clientX,e.clientY);};
+ cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',e=>{ptrs.delete(e.pointerId);});
+ cv.addEventListener('wheel',e=>{e.preventDefault();zoomBy(e.deltaY>0?1.1:0.9);},{passive:false});
+ addEventListener('resize',()=>{onResize();if(R.mapOpen)mapFit();});}
+function pan(dx,dy){const u=viewH/innerHeight,sinE=Math.sin(Math.atan(CAMDIR[1]/Math.hypot(CAMDIR[0],CAMDIR[2]))),k=Math.SQRT1_2;
+ camTarget.x-=k*dx*u;camTarget.z+=k*dx*u;camTarget.x-=k*dy*u/sinE;camTarget.z-=k*dy*u/sinE;
+ camTarget.x=clamp(camTarget.x,-80,80);camTarget.z=clamp(camTarget.z,-80,60);updateCam();}
+function zoomBy(f){viewH=clamp(viewH*f,26,150);updateCam();}
+const FOCUS=[{x:0,z:-8,h:74,ad:'Genel görünüm'},{x:0,z:-14,h:40,ad:'Terminal ve peronlar'},{x:0,z:-40,h:48,ad:'İşletmeler'},{x:-58,z:-10,h:44,ad:'Otopark'},{x:58,z:0,h:46,ad:'Bakım ve yakıt'},{x:0,z:25,h:52,ad:'Cadde ve il bayrakları'}];
+let camAnim=null;function focusOn(x,z,h){camAnim={fx:camTarget.x,fz:camTarget.z,fh:viewH,tx:x,tz:z,th:h,t:0};}
+
+/* ============================ HARİTA ============================ */
+const OUTLINE=[[40.72,26.04],[40.95,26.33],[41.25,26.32],[41.35,26.62],[41.72,26.36],[41.95,26.56],[42.0,27.0],[42.08,27.55],[41.98,28.03],[41.63,28.12],[41.35,28.6],[41.22,29.1],[41.17,29.6],[41.15,30.15],[41.1,30.7],[41.2,31.2],[41.3,31.45],[41.46,31.8],[41.75,32.4],[41.89,33.0],[41.98,33.76],[42.02,34.4],[42.1,34.95],[42.0,35.2],[41.73,35.97],[41.29,36.33],[41.35,36.8],[41.13,37.28],[40.98,37.88],[40.92,38.39],[41.0,39.0],[41.0,39.73],[41.03,40.52],[41.28,41.1],[41.4,41.43],[41.52,41.55],[41.5,42.0],[41.58,42.5],[41.45,42.85],[41.2,43.2],[41.1,43.48],[40.85,43.6],[40.55,43.6],[40.25,43.62],[40.05,43.9],[39.95,44.3],[39.72,44.78],[39.65,44.81],[39.4,44.42],[39.18,44.2],[38.85,44.28],[38.4,44.32],[38.0,44.5],[37.75,44.6],[37.3,44.8],[37.15,44.75],[37.25,44.25],[37.3,43.6],[37.2,43.0],[37.1,42.6],[37.15,42.35],[37.05,42.2],[37.1,41.7],[37.08,41.2],[37.02,40.7],[36.85,40.05],[36.72,39.4],[36.7,38.95],[36.83,38.0],[36.65,37.6],[36.68,37.1],[36.82,36.75],[36.6,36.65],[36.25,36.6],[35.95,36.4],[35.82,36.15],[36.0,35.95],[36.2,35.88],[36.6,36.17],[36.75,36.0],[36.55,35.55],[36.57,35.38],[36.75,34.95],[36.8,34.64],[36.55,34.2],[36.38,33.93],[36.15,33.5],[36.02,32.8],[36.2,32.4],[36.54,32.0],[36.75,31.5],[36.85,31.0],[36.88,30.7],[36.6,30.55],[36.25,30.4],[36.2,30.05],[36.2,29.64],[36.3,29.3],[36.62,29.1],[36.7,28.85],[36.8,28.25],[36.68,27.95],[36.7,27.4],[36.83,27.65],[37.03,27.42],[37.1,27.6],[37.37,27.27],[37.65,27.2],[37.86,27.26],[38.05,27.0],[38.2,26.7],[38.32,26.3],[38.55,26.35],[38.64,26.5],[38.45,26.75],[38.6,26.95],[38.67,26.75],[39.07,26.88],[39.31,26.69],[39.48,26.07],[39.75,26.15],[39.95,26.17],[40.08,26.38],[40.33,26.7],[40.4,27.1],[40.38,27.5],[40.35,27.97],[40.38,28.5],[40.38,28.88],[40.43,29.15],[40.62,29.0],[40.72,29.45],[40.76,29.9],[40.8,29.4],[40.85,29.25],[40.99,29.03],[41.03,28.95],[41.0,28.6],[41.07,28.25],[40.98,27.51],[40.8,27.3],[40.61,27.1],[40.5,26.85],[40.42,26.64],[40.06,26.18],[40.3,26.3],[40.5,26.55],[40.6,26.75],[40.65,26.4],[40.72,26.04]];
+const MW=1515,MH=700;let vb={x:0,y:0,w:MW,h:MH},mapRegion='T',mapBuilt=false;
+const svgNS='http://www.w3.org/2000/svg';
+function svgEl(t,a,par){const e=document.createElementNS(svgNS,t);for(const k in a)e.setAttribute(k,a[k]);if(par)par.appendChild(e);return e;}
+function regionImage(){const sc=3,w=Math.ceil(MW/sc),h=Math.ceil(MH/sc),cv=document.createElement('canvas');cv.width=w;cv.height=h;const x=cv.getContext('2d'),img=x.createImageData(w,h),idx=new Int16Array(w*h);
+ for(let j=0;j<h;j++)for(let i=0;i<w;i++){const px=i*sc,py=j*sc;let best=1e12,bi=0;for(let k=0;k<PROV_LIST.length;k++){const p=PROV_LIST[k],dx=p.x-px,dy=p.y-py,d=dx*dx+dy*dy;if(d<best){best=d;bi=k;}}idx[j*w+i]=bi;}
+ const rgb=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
+ for(let j=0;j<h;j++)for(let i=0;i<w;i++){const k=idx[j*w+i],p=PROV_LIST[k];let c=rgb(REGIONS[p.rg].renk);const r=i<w-1?idx[j*w+i+1]:k,d=j<h-1?idx[(j+1)*w+i]:k;
+  if(r!==k||d!==k){const o=PROV_LIST[r!==k?r:d];c=o.rg!==p.rg?[60,40,90]:c.map(v=>v*0.78);}
+  const o=(j*w+i)*4;img.data[o]=c[0];img.data[o+1]=c[1];img.data[o+2]=c[2];img.data[o+3]=255;}
+ x.putImageData(img,0,0);return cv.toDataURL();}
+function buildMap(){const svg=$('#msvg');svg.innerHTML='';
+ const d='M'+OUTLINE.map(([la,lo])=>proj(la,lo).map(v=>v.toFixed(1)).join(',')).join('L')+'Z';
+ const defs=svgEl('defs',{},svg);const cp=svgEl('clipPath',{id:'tclip'},defs);svgEl('path',{d},cp);
+ svgEl('path',{d,fill:'#e8d9a8',stroke:'none'},svg);
+ svgEl('image',{href:regionImage(),x:0,y:0,width:MW,height:MH,'clip-path':'url(#tclip)',preserveAspectRatio:'none',opacity:0.85},svg);
+ svgEl('path',{d,fill:'none',stroke:'#2b1a6b','stroke-width':3,'stroke-linejoin':'round'},svg);
+ const[vx,vy]=proj(38.65,42.88);svgEl('ellipse',{cx:vx,cy:vy,rx:38,ry:22,fill:'#4fa3e0',stroke:'#2b1a6b','stroke-width':1.5},svg);
+ const[tx,ty]=proj(38.75,33.38);svgEl('ellipse',{cx:tx,cy:ty,rx:12,ry:22,fill:'#cfe9f7',stroke:'#2b1a6b','stroke-width':1},svg);
+ svgEl('g',{id:'gRoutes'},svg);svgEl('g',{id:'gFac'},svg);svgEl('g',{id:'gProv'},svg);svgEl('g',{id:'gBus'},svg);
+ // bölge çipleri
+ const rc=$('#rChips');rc.innerHTML='';const mk=(k,ad,col)=>{const b=document.createElement('button');b.textContent=ad;b.dataset.a='mapRegion';b.dataset.r=k;if(col)b.style.background=col;rc.appendChild(b);};mk('T','🇹🇷 Tüm Türkiye');for(const k in REGIONS)mk(k,REGIONS[k].ad,REGIONS[k].renk);
+ initMapControls();mapBuilt=true;}
+function mapScale(){const r=$('#msvg').getBoundingClientRect();return Math.min(r.width/vb.w,r.height/vb.h)||1;}
+function setVB(){$('#msvg').setAttribute('viewBox',`${vb.x} ${vb.y} ${vb.w} ${vb.h}`);drawProvinces();}
+function mapFit(){const r=$('#msvg').getBoundingClientRect();const a=r.width/r.height;if(mapRegion==='T'){if(a>MW/MH){vb.h=MH;vb.w=MH*a;vb.x=(MW-vb.w)/2;vb.y=0;}else{vb.w=MW;vb.h=MW/a;vb.x=0;vb.y=(MH-vb.h)/2;}}
+ else{const ps=PROV_LIST.filter(p=>p.rg===mapRegion);let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;ps.forEach(p=>{x0=Math.min(x0,p.x);y0=Math.min(y0,p.y);x1=Math.max(x1,p.x);y1=Math.max(y1,p.y);});const pad=60;x0-=pad;y0-=pad;x1+=pad;y1+=pad;let w=x1-x0,h=y1-y0;if(w/h<a){const nw=h*a;x0-=(nw-w)/2;w=nw;}else{const nh=w/a;y0-=(nh-h)/2;h=nh;}vb={x:x0,y:y0,w,h};}
+ setVB();document.querySelectorAll('#rChips button').forEach(b=>b.classList.toggle('on',b.dataset.r===mapRegion));}
+function drawProvinces(){const g=$('#gProv');if(!g)return;g.innerHTML='';const s=mapScale(),r=9/s,fs=10/s,showNames=s>0.62;
+ const gf=$('#gFac');gf.innerHTML='';
+ for(const p of PROV_LIST){const st=cityState(p.pl),dim=mapRegion!=='T'&&p.rg!==mapRegion;
+  const c=svgEl('circle',{cx:p.x,cy:p.y,r:p.pl===34?r*1.3:r,fill:ST_COL[st],stroke:p.pl===34?'#fff':'#2b1a6b','stroke-width':(p.pl===34?2.5:1.4)/s,opacity:dim?0.35:1},g);
+  if(st==='acilabilir'){c.setAttribute('class','pulse');}
+  svgEl('text',{x:p.x,y:p.y+fs*0.35,'font-size':fs*0.85,'text-anchor':'middle','font-weight':900,fill:st==='acilabilir'?'#3a2a00':'#fff','pointer-events':'none',opacity:dim?0.4:1},g).textContent=p.pl;
+  if(showNames&&!dim){const t=svgEl('text',{x:p.x,y:p.y+r+fs*1.05,'font-size':fs,'text-anchor':'middle','font-weight':800,fill:'#1d1640',stroke:'#fff','stroke-width':3/s,'paint-order':'stroke','pointer-events':'none'},g);t.textContent=p.ad;}
+  const n=invCount(p.pl);if(n>0){const m=Math.min(n,12);for(let i=0;i<m;i++){const a=i/m*Math.PI*2-Math.PI/2,rr=r*1.9;svgEl('rect',{x:p.x+Math.cos(a)*rr-r*0.32,y:p.y+Math.sin(a)*rr-r*0.32,width:r*0.64,height:r*0.64,rx:r*0.12,fill:'#ff9f1c',stroke:'#2b1a6b','stroke-width':0.8/s},gf);}}}
+ drawRoutes();}
+function drawRoutes(){const g=$('#gRoutes');if(!g)return;g.innerHTML='';const s=mapScale();
+ for(const r of S.routes){const a=PROV[r.f],b=PROV[r.t];svgEl('line',{x1:a.x,y1:a.y,x2:b.x,y2:b.y,stroke:'#fff','stroke-width':4/s,'stroke-linecap':'round',opacity:0.9},g);svgEl('line',{x1:a.x,y1:a.y,x2:b.x,y2:b.y,stroke:'#6a3fe0','stroke-width':2.2/s,'stroke-dasharray':`${8/s} ${6/s}`,'stroke-linecap':'round'},g);}}
+function drawMapBuses(){const g=$('#gBus');if(!g)return;g.innerHTML='';const s=mapScale();
+ for(const b of S.buses){const ag=R.busAg[b.id],r=route(b.r);if(!ag||!r||ag.ph!=='trip'||!ag.onTrip)continue;const pr=1-ag.t/ag.dur,f=pr<0.5?pr*2:2-pr*2;const a=PROV[r.f],c=PROV[r.t];
+  svgEl('circle',{cx:a.x+(c.x-a.x)*f,cy:a.y+(c.y-a.y)*f,r:5/s,fill:'#'+busT(b).renk.toString(16).padStart(6,'0'),stroke:'#fff','stroke-width':1.5/s},g);}}
+function initMapControls(){const svg=$('#msvg'),mp=new Map();let pd=0,mv=0;
+ const toMap=(cx,cy)=>{const r=svg.getBoundingClientRect(),s=mapScale(),ox=(r.width-vb.w*s)/2,oy=(r.height-vb.h*s)/2;return{x:vb.x+(cx-r.left-ox)/s,y:vb.y+(cy-r.top-oy)/s};};
+ const zoomAt=(f,cx,cy)=>{const m=toMap(cx,cy);const nw=clamp(vb.w*f,120,MW*1.6),k=nw/vb.w;vb.x=m.x-(m.x-vb.x)*k;vb.y=m.y-(m.y-vb.y)*k;vb.w=nw;vb.h*=k;setVB();};
+ svg.addEventListener('pointerdown',e=>{svg.setPointerCapture(e.pointerId);mp.set(e.pointerId,{x:e.clientX,y:e.clientY});mv=0;if(mp.size===2){const[a,b]=[...mp.values()];pd=Math.hypot(a.x-b.x,a.y-b.y);}});
+ svg.addEventListener('pointermove',e=>{const p=mp.get(e.pointerId);if(!p)return;const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;const s=mapScale();
+  if(mp.size===1){mv+=Math.abs(dx)+Math.abs(dy);vb.x-=dx/s;vb.y-=dy/s;svg.setAttribute('viewBox',`${vb.x} ${vb.y} ${vb.w} ${vb.h}`);}
+  else if(mp.size===2){const[a,b]=[...mp.values()];const d=Math.hypot(a.x-b.x,a.y-b.y);if(pd>0)zoomAt(pd/d,(a.x+b.x)/2,(a.y+b.y)/2);pd=d;mv+=99;}});
+ svg.addEventListener('pointerup',e=>{const was=mp.has(e.pointerId);mp.delete(e.pointerId);if(mp.size<2)pd=0;if(!was)return;
+  if(mv<10&&mp.size===0){const m=toMap(e.clientX,e.clientY),s=mapScale();let best=null,bd=(30/s)**2;for(const p of PROV_LIST){const d=(p.x-m.x)**2+(p.y-m.y)**2;if(d<bd){bd=d;best=p;}}if(best){sfx('click');openProvince(best.pl);}}
+  else drawProvinces();});
+ svg.addEventListener('pointercancel',e=>mp.delete(e.pointerId));
+ svg.addEventListener('wheel',e=>{e.preventDefault();zoomAt(e.deltaY>0?1.15:0.87,e.clientX,e.clientY);},{passive:false});
+ $('#mSearch').addEventListener('input',renderMapList);}
+function openMap(){if(!mapBuilt)buildMap();$('#mapScr').classList.remove('hidden');R.mapOpen=true;requestAnimationFrame(()=>{mapFit();updMapInfo();});}
+function updMapInfo(){const c={};PROV_LIST.forEach(p=>{const s=cityState(p.pl);c[s]=(c[s]||0)+1;});$('#mInfo').innerHTML=`81 il · ${DATA_CHECK.ilce} ilçe · Açık: ${openedCities()} il, ${totalDistricts()} ilçe terminali<br>Hat: ${S.routes.length} · Açılabilir il: ${c.acilabilir||0}`;}
+function renderMapList(){const q=($('#mSearch').value||'').toLocaleLowerCase('tr-TR');const list=PROV_LIST.filter(p=>(mapRegion==='T'||p.rg===mapRegion)&&p.ad.toLocaleLowerCase('tr-TR').includes(q));
+ $('#mListBody').innerHTML=list.map(p=>{const st=cityState(p.pl);return`<div class="card" data-a="prov" data-pl="${p.pl}"><div class="ic" style="background:${REGIONS[p.rg].renk}33">${String(p.pl).padStart(2,'0')}</div><div class="bd"><h4>${esc(p.ad)} <span class="tag" style="background:${ST_COL[st]}">${ST_TXT[st]}</span></h4><p>${REGIONS[p.rg].ad} · ${p.ilce.length} ilçe · ${p.km?p.km+' km':'Merkez'} · Sv.${p.req}</p></div></div>`;}).join('')||'<p class="note">Sonuç yok.</p>';}
+
+/* ============================ ARAYÜZ ============================ */
+function toast(t){const el=document.createElement('div');el.className='toast';el.textContent=t;$('#toasts').appendChild(el);setTimeout(()=>el.remove(),2900);while($('#toasts').children.length>3)$('#toasts').firstChild.remove();}
+function modal(html){$('#mBox').innerHTML=html;$('#modal').classList.remove('hidden');}
+function closeModal(){$('#modal').classList.add('hidden');}
+function confirmBox(msg,yes){R.confirmCb=yes;modal(`<h3>Emin misin?</h3><p>${msg}</p><div class="row" style="justify-content:center"><button class="btn r" data-a="confirmYes">Evet</button><button class="btn p" data-a="closeModal">Vazgeç</button></div>`);}
+const PANELS={otogar:{t:'🚏 Otogar',tabs:[['tesis','Tesisler'],['peron','Peronlar'],['ekonomi','Ekonomi']]},filo:{t:'🚌 Otobüs Filosu',tabs:[['otobus','Otobüslerim'],['al','Satın Al'],['sefer','Seferler']]},sirket:{t:'🤝 Otobüs Şirketleri'},upg:{t:'⬆️ Yükseltmeler'},gorev:{t:'📋 Görevler',tabs:[['asama','Aşama'],['gunluk','Günlük'],['haftalik','Haftalık'],['dukkan','💎 Dükkan']]},prov:{t:'İl'},set:{t:'⚙️ Ayarlar'}};
+function openPanel(p,tab,extra){R.sheet=p;R.extra=extra;const P=PANELS[p];R.sheetTab=tab||(P.tabs?P.tabs[0][0]:null);$('#sheet').classList.remove('hidden');renderSheet(true);}
+function closeSheet(){$('#sheet').classList.add('hidden');R.sheet=null;}
+function renderSheet(reset){if(!R.sheet)return;const P=PANELS[R.sheet],body=$('#shBody'),sc=body.scrollTop;
+ $('#shTitle').textContent=R.sheet==='prov'?`${String(R.extra).padStart(2,'0')} · ${PROV[R.extra].ad}`:P.t;
+ $('#shTabs').innerHTML=(P.tabs||[]).map(([k,a])=>`<button class="${k===R.sheetTab?'on':''}" data-a="tab" data-t="${k}">${a}</button>`).join('');
+ $('#shTabs').style.display=P.tabs?'flex':'none';
+ body.innerHTML=RENDER[R.sheet]();if(!reset)body.scrollTop=sc;else body.scrollTop=0;}
+const costBtn=(a,cost,label,extra='',dis)=>`<button class="btn ${S.money>=cost&&!dis?'':'dis'}" data-a="${a}" ${extra}>${label} ${fmt(cost)}</button>`;
+const RENDER={
+ otogar(){const t=R.sheetTab;
+  if(t==='tesis')return`<p class="note">Tesisler 3D dünyada gerçekten inşa edilir. Maks. seviye: ${facMax('kafe')} (Yönetim Ofisi ile artar).</p>`+Object.keys(FAC).map(id=>{const f=FAC[id],l=F(id),lock=S.level<f.lvl,mx=facMax(id);
+   return`<div class="card ${lock?'lock':''}"><div class="ic">${f.ik}</div><div class="bd"><h4>${f.ad} ${l?`<span class="tag" style="background:#6a3fe0">Sv.${l}/${mx}</span>`:''}</h4><p>${f.e}</p><div class="row">${lock?`<span class="tag" style="background:#8a8f9c">🔒 Seviye ${f.lvl}</span>`:l>=mx?'<span class="tag" style="background:#2fa84a">Maks. seviye</span>':costBtn('fac',facCost(id),l?'⬆ Geliştir':'🏗️ Kur',`data-id="${id}"`)}<button class="btn p sm" data-a="look" data-id="${id}">👁 Göster</button></div></div></div>`;}).join('');
+  if(t==='peron'){const lim=platMax();let h=`<div class="card"><div class="ic">🚏</div><div class="bd"><h4>Peronlar: ${S.platforms}/${lim} <span class="tag" style="background:#8a8f9c">Alan: ${PLATFORM_SLOTS}</span></h4><p>Her peronda aynı anda bir otobüs yolcu alır. Sınırı "Peron Kapasitesi" yükseltmesi artırır. Firma peronları mavi renkle gösterilir.</p><div class="row">${S.platforms>=lim?'<span class="tag" style="background:#ef4b4b">Sınıra ulaşıldı</span>':costBtn('plat',platCost(),'➕ Peron aç')}</div></div></div>`;
+   for(let i=0;i<S.platforms;i++){const pb=R.plat[i].bus;let who='Boş';if(RES[i])who='🤝 '+COMPANIES.find(c=>c.id===RES[i]).ad+' firmasına kiralık';else if(pb){const b=S.buses.find(x=>x.id===pb);if(b){const r=route(b.r);who=`🚌 #${b.id} → ${r?PROV[r.t].ad:''}`;}}h+=`<div class="card"><div class="ic">${i+1}</div><div class="bd"><h4>Peron ${i+1}</h4><p>${esc(who)}</p></div></div>`;}return h;}
+  // ekonomi
+  const rows=(pre,names)=>Object.entries(names).map(([k,a])=>`<span>${a}</span><b>${fmt((R.rate[pre+k]||0)*60)}</b>`).join('');
+  let inc=0,exp=0;for(const k in R.rate)k[0]==='-'?exp+=R.rate[k]:inc+=R.rate[k];const sp=R.satParts;
+  return`<div class="card"><div class="ic">💰</div><div class="bd"><h4>Dakikalık gelir: ${fmt(inc*60)}</h4><div class="kv">${rows('',{bilet:'🎫 Bilet satışları',kira:'🚏 Peron kiraları',komisyon:'🤝 Şirket komisyonları',kafe:'☕ Kafe',restoran:'🍽️ Restoran',market:'🛒 Market',otopark:'🅿️ Otopark',reklam:'📢 Reklam alanları',vip:'⭐ VIP hizmetler',ilce:'🏙️ İlçe terminalleri',baglanti:'🔗 İlçe bağlantıları'})}</div></div></div>
+  <div class="card"><div class="ic">🧾</div><div class="bd"><h4>Dakikalık gider: ${fmt(exp*60)}</h4><div class="kv">${rows('-',{personel:'👷 Personel maaşları',elektrik:'💡 Elektrik ve su',temizlik:'🧹 Temizlik',yakit:'⛽ Yakıt',bakim:'🔧 Araç bakım'})}</div></div></div>
+  <div class="card"><div class="ic">😊</div><div class="bd"><h4>Yolcu memnuniyeti: %${Math.round(R.sat)}</h4>${[['temizlik','Temizlik'],['bekleme','Bekleme süresi'],['fiyat','Bilet fiyatı'],['konfor','Konfor'],['hizmet','Hizmet kalitesi']].map(([k,a])=>`<p>${a}: %${Math.round((sp[k]||0)*100)}</p><div class="bar"><i style="width:${(sp[k]||0)*100}%"></i></div>`).join('')}<p style="margin-top:6px">Memnuniyet yolcu talebini doğrudan etkiler.</p></div></div>
+  <div class="card"><div class="ic">🧍</div><div class="bd"><h4>Yolcu akışı</h4><div class="kv"><span>Bilet kuyruğu</span><b>${R.ticketQ.length}/60</b><span>Bekleyen yolcu</span><b>${totalWaiting()}/${waitCap()}</b><span>Bilet satış hızı</span><b>${(ticketRate()*60).toFixed(0)} yolcu/dk</b><span>Toplam taşınan</span><b>${fmtN(S.st.pax)}</b><span>Toplam sefer</span><b>${fmtN(S.st.trips)}</b><span>Toplam kazanç</span><b>${fmt(S.st.earned)}</b></div></div></div>`;},
+ filo(){const t=R.sheetTab;
+  if(t==='otobus'){if(!S.buses.length)return'<p class="note">Hiç otobüsün yok. "Satın Al" sekmesinden otobüs alabilirsin.</p>';
+   const opts=b=>`<option value="">— Boşta —</option>`+S.routes.map(r=>`<option value="${r.id}" ${b.r===r.id?'selected':''}>${esc(PROV[r.f].ad)} – ${esc(PROV[r.t].ad)}</option>`).join('');
+   return`<p class="note">Filo: ${S.buses.length}/${fleetMax()} · Hat değiştirmek için listeden seç.</p>`+S.buses.map(b=>{const T=busT(b);return`<div class="card"><div class="ic" style="background:#${T.renk.toString(16).padStart(6,'0')}33">🚌</div><div class="bd"><h4>#${b.id} ${T.ad} <span class="tag" style="background:#6a3fe0">Sv.${b.l}</span></h4><p>${busCap(b)} koltuk · Konfor ${busComfort(b).toFixed(1)} · ${Math.round(busSpeed(b))} km/s</p><p>📍 ${esc(busStatus(b))}</p><div class="bar red"><i style="width:${b.w*100}%"></i></div><p>Aşınma %${Math.round(b.w*100)}</p><div class="row"><select class="sel" data-bus="${b.id}">${opts(b)}</select></div><div class="row">${b.w>0.02?costBtn('repair',repairCost(b),'🔧 Bakım',`data-id="${b.id}"`):''}${b.l<5?costBtn('bupg',busUpgCost(b),'⬆ Yükselt',`data-id="${b.id}"`):''}<button class="btn r sm" data-a="sell" data-id="${b.id}">Sat ${fmt(busValue(b))}</button></div></div></div>`;}).join('');}
+  if(t==='al')return`<p class="note">Filo: ${S.buses.length}/${fleetMax()} (sınırı "Otobüs Kapasitesi" artırır). Yeni otobüs en çok talep gören hatta atanır.</p>`+Object.keys(BUS_TYPES).filter(k=>!BUS_TYPES[k].ozel).map(k=>{const T=BUS_TYPES[k],lock=S.level<T.lvl;const kmRef=450,rev=T.kap*basePrice(kmRef)*(0.8+0.1*T.konfor);
+   return`<div class="card ${lock?'lock':''}"><div class="ic" style="background:#${T.renk.toString(16).padStart(6,'0')}44">🚌</div><div class="bd"><h4>${T.ad}</h4><div class="kv"><span>Yolcu kapasitesi</span><b>${T.kap}</b><span>Konfor</span><b>${'★'.repeat(T.konfor)}</b><span>Hız</span><b>${T.hiz} km/s</b><span>Yakıt tüketimi</span><b>${fmt(T.yakit)}/km</b><span>Bakım masrafı</span><b>${fmt(T.bakim)}/km</b><span>Gelir potansiyeli (450 km)</span><b>${fmt(rev)}/sefer</b></div><div class="row">${lock?`<span class="tag" style="background:#8a8f9c">🔒 Seviye ${T.lvl}</span>`:costBtn('buy',T.fiyat,'🛒 Satın al',`data-t="${k}"`,S.buses.length>=fleetMax())}</div></div></div>`;}).join('');
+  // seferler
+  return`<div class="row" style="margin-bottom:8px"><button class="btn p" data-a="map">🗺️ Haritadan yeni hat aç</button></div>`+S.routes.map(r=>{const km=rKm(r),bs=S.buses.filter(b=>b.r===r.id),ref=bs[0]||{t:'standart',l:1,w:0};const fc=fuelCost(r,ref),mc=maintCost(r,ref),price=ticketPrice(r,ref),pr=r.rev>0?Math.round((r.rev-r.cost)/r.rev*100):0;const dem=routeDemand(r)*60;
+   return`<div class="card"><div class="ic">🛣️</div><div class="bd"><h4>${esc(PROV[r.f].ad)} – ${esc(PROV[r.t].ad)}</h4><div class="kv"><span>Mesafe</span><b>${km} km</b><span>Yolculuk süresi</span><b>${(km/BUS_TYPES[ref.t].hiz).toFixed(1).replace('.',',')} sa (oyunda ${fmtT(tripSec(r,ref))})</b><span>Yolcu talebi</span><b>${dem.toFixed(1).replace('.',',')} yolcu/dk</b><span>Bilet fiyatı</span><b>${fmt(price)}</b><span>Yakıt gideri / sefer</span><b>${fmt(fc)}</b><span>Sefer maliyeti</span><b>${fmt(fc+mc)}</b><span>Toplam gelir</span><b>${fmt(r.rev)}</b><span>Kâr oranı</span><b>%${pr}</b><span>Sefer / yolcu</span><b>${r.trips} / ${fmtN(r.pax)}</b><span>Otobüs</span><b>${bs.length}${r.f!==34?` (kapasite ${cityCap(r.f)})`:''}</b>${r.f!==34?`<span>Bekleyen yolcu</span><b>${Math.floor(R.absWait[r.id]||0)}</b>`:`<span>Bekleyen yolcu</span><b>${(R.wait[r.id]||[]).length}</b>`}</div>
+    <p style="margin-top:6px">Fiyat çarpanı: <b id="pm_${r.id}">x${r.pm.toFixed(2).replace('.',',')}</b> (yüksek fiyat = az yolcu)</p><input type="range" min="0.6" max="1.6" step="0.05" value="${r.pm}" data-route="${r.id}"><div class="row"><button class="btn p sm" data-a="assignBest" data-r="${r.id}">➕ Boştaki otobüsü ata</button><button class="btn r sm" data-a="closeRoute" data-r="${r.id}">Hattı kapat</button></div></div></div>`;}).join('');},
+ sirket(){return`<p class="note">Firmalar kurgusaldır. Anlaşma yapılan firma peronlarını kiralar, kendi otobüslerini çalıştırır, kira ve komisyon öder ve terminale yolcu getirir. Boş peron: ${S.platforms-Object.keys(RES).length}</p>`+COMPANIES.map(c=>{const on=!!S.comp[c.id],lock=S.level<c.lvl,free=S.platforms-Object.keys(RES).length;const can=free-c.peron>=1;
+  return`<div class="card ${lock?'lock':''}"><div class="ic" style="background:#${c.renk.toString(16).padStart(6,'0')};color:#fff">🚌</div><div class="bd"><h4>${c.ad} ${on?'<span class="tag" style="background:#2fa84a">Anlaşmalı</span>':''}</h4><div class="kv"><span>Marka değeri</span><b>${'★'.repeat(c.marka)}</b><span>Yolcu talebi</span><b>+%${c.talep}</b><span>Sefer sayısı</span><b>${c.sefer}/saat</b><span>Peron ihtiyacı</span><b>${c.peron}</b><span>Kiralama bedeli</span><b>${fmt(c.kira)}/dk</b><span>Komisyon oranı</span><b>%${c.kom}</b></div><div class="row">${lock?`<span class="tag" style="background:#8a8f9c">🔒 Seviye ${c.lvl}</span>`:on?`<button class="btn r sm" data-a="compOff" data-id="${c.id}">Anlaşmayı bitir</button>`:`<button class="btn ${can?'':'dis'}" data-a="compOn" data-id="${c.id}">🤝 Anlaşma yap</button>${can?'':'<span class="note">Yeterli boş peron yok (en az 1 peron sana kalmalı)</span>'}`}</div></div></div>`;}).join('');},
+ upg(){return`<p class="note">Yükseltmeler tüm hesaplamalara anında yansır.</p>`+Object.keys(UPG).map(id=>{const u=UPG[id],l=U(id),lock=S.level<u.lvl;return`<div class="card ${lock?'lock':''}"><div class="ic">${u.ik}</div><div class="bd"><h4>${u.ad} <span class="tag" style="background:#6a3fe0">${l}/${u.max}</span></h4><p>${u.e}</p><div class="bar"><i style="width:${l/u.max*100}%"></i></div><div class="row">${lock?`<span class="tag" style="background:#8a8f9c">🔒 Seviye ${u.lvl}</span>`:l>=u.max?'<span class="tag" style="background:#2fa84a">Maks.</span>':costBtn('upg',upgCost(id),'⬆ Yükselt',`data-id="${id}"`)}</div></div></div>`;}).join('');},
+ gorev(){const t=R.sheetTab;qCheck();
+  if(t==='asama'){const ts=levelTasks(S.level);const all=ts.every(x=>taskVal(x.k)>=x.h);return`<div class="card"><div class="ic">⭐</div><div class="bd"><h4>Aşama ${S.level}: ${levelTitle(S.level)}</h4><p>Tüm görevleri tamamla ve seviye atla. Sonraki: ${S.level<MAX_LEVEL?levelTitle(S.level+1):'Maksimum seviye'}</p><div class="row">${all&&S.level<MAX_LEVEL?'<button class="btn o" data-a="levelUp">🎁 Seviye atla!</button>':''}</div></div></div>`+ts.map(x=>{const v=Math.min(taskVal(x.k),x.h);return`<div class="card"><div class="ic">${v>=x.h?'✅':'🎯'}</div><div class="bd"><h4>${x.ad(x.h)}</h4><div class="bar"><i style="width:${v/x.h*100}%"></i></div><p>${x.k==='earned'?fmt(v)+' / '+fmt(x.h):fmtN(v)+' / '+fmtN(x.h)}</p></div></div>`;}).join('');}
+  if(t==='dukkan')return`<p class="note">Premium jeton (💎) görevlerden ve seviye atlamaktan kazanılır.</p>`+[['boost10','⚡ 10 dk x2 gelir',5],['cash','💵 Anında 10 dk gelir ('+fmt(Math.max(S.ema,1)*600)+')',8],['decor','🌳 Dekorasyon (çeşme/heykel)',15],['vipbus','🚌 Altın Kervan özel otobüs',40]].map(([k,a,c])=>`<div class="card"><div class="ic">💎</div><div class="bd"><h4>${a}</h4><div class="row"><button class="btn ${S.jeton>=c?'o':'dis'}" data-a="shop" data-k="${k}">💎 ${c}</button></div></div></div>`).join('');
+  const daily=t==='gunluk',defs=daily?dailyDefs():weeklyDefs(),prog=daily?S.q.d:S.q.w,cl=daily?S.q.dc:S.q.wc,hs=daily?S.q.dd:S.q.wd;
+  return`<p class="note">${daily?'Günlük görevler her gün yenilenir.':'Haftalık görevler her pazartesi yenilenir.'} İlerleme otomatik takip edilir.</p>`+defs.map((d,i)=>{const h=hs[i]||d.h,v=Math.min(prog[d.k]||0,h),done=v>=h,c=cl[d.k];const od=[d.odul.m?fmt(d.odul.m):'',d.odul.j?'💎'+d.odul.j:'',d.odul.bus?'🚌 Özel otobüs':'',d.odul.decor?'🌳 Dekorasyon':''].filter(Boolean).join(' + ');
+   return`<div class="card"><div class="ic">${c?'✅':done?'🎁':'🎯'}</div><div class="bd"><h4>${d.ad(h)}</h4><div class="bar"><i style="width:${v/h*100}%"></i></div><p>${d.k==='earn'?fmt(v)+' / '+fmt(h):fmtN(v)+' / '+fmtN(h)} · Ödül: ${od}</p><div class="row">${c?'<span class="tag" style="background:#2fa84a">Alındı</span>':done?`<button class="btn o" data-a="claim" data-w="${daily?'d':'w'}" data-i="${i}">🎁 Ödülü al</button>`:''}</div></div></div>`;}).join('');},
+ prov(){const p=PROV[R.extra],st=cityState(p.pl),open=cityOpen(p.pl);const inv=invCount(p.pl);
+  const existing=S.routes.find(r=>(r.f===34&&r.t===p.pl));
+  let h=`<div class="card"><div class="ic" style="background:${REGIONS[p.rg].renk}55">🏙️</div><div class="bd"><h4>${esc(p.ad)} <span class="tag" style="background:${ST_COL[st]}">${ST_TXT[st]}</span></h4><div class="kv"><span>Bölge</span><b>${REGIONS[p.rg].ad} Bölgesi</b><span>Nüfus (yaklaşık)</span><b>${fmtN(p.nf*1000)}</b><span>İstanbul'a mesafe</span><b>${p.km?p.km+' km (karayolu tahmini)':'—'}</b><span>İlçe sayısı</span><b>${p.ilce.length}</b><span>İlçe terminalleri</span><b>${inv}/${p.ilce.length}</b><span>Terminal kapasitesi</span><b>${cityCap(p.pl)} otobüs</b><span>Açılma şartı</span><b>Seviye ${p.req}</b></div><div class="row">`;
+  if(!open&&p.pl!==34)h+=st==='kilitli'?`<span class="tag" style="background:#8a8f9c">🔒 Seviye ${p.req} gerekli</span>`:costBtn('cityOpen',p.cost,'🔓 İli aç',`data-pl="${p.pl}"`);
+  if(p.pl!==34&&st!=='kilitli'&&!existing)h+=costBtn('routeOpen',routeOpenCost(34,p.pl),'🛣️ İstanbul hattı aç',`data-f="34" data-t="${p.pl}"`);
+  if(existing)h+=`<span class="tag" style="background:#6a3fe0">İstanbul hattı açık</span>`;
+  h+=`</div>`;
+  if(open&&p.pl!==34){const cands=PROV_LIST.filter(o=>o.pl!==p.pl&&o.pl!==34&&cityState(o.pl)!=='kilitli'&&!S.routes.find(r=>r.f===p.pl&&r.t===o.pl)).sort((a,b)=>roadKm(p,a)-roadKm(p,b));
+   h+=`<p style="margin-top:8px"><b>Bu ilden yeni hat</b> (otobüsler ilin ilçe terminallerinden kalkar)</p><div class="row"><select class="sel" id="newRouteDest">${cands.slice(0,40).map(o=>`<option value="${o.pl}">${esc(o.ad)} · ${roadKm(p,o)} km · ${fmt(routeOpenCost(p.pl,o.pl))}</option>`).join('')}</select><button class="btn p sm" data-a="routeOpenSel" data-f="${p.pl}">Hat aç</button></div>`;}
+  h+=`</div></div>`;
+  if(!open&&p.pl!==34)h+=`<p class="note">İlçelere yatırım yapmak için önce ili aç. Açılan il hatlarına +%50 talep sağlar.</p>`;
+  h+=`<div class="sec">İlçeler (${p.ilce.length})</div><p class="note">Yolcu potansiyeli ve maliyetler oyun içi tahmini değerlerdir.</p>`;
+  const dl=[...p.dist].sort((a,b)=>a.rank-b.rank);
+  h+=dl.map(di=>{const info=distInfo(p,di);const types=distTypes(di);
+   if(info.st==='kurulu'){const iv=info.inv,T=TT[iv.t];const conns=S.conns.filter(c=>c.pl===p.pl&&(c.a===di.ad||c.b===di.ad)).map(c=>c.a===di.ad?c.b:c.a);
+    return`<div class="card"><div class="ic">${T.ik}</div><div class="bd"><h4>${esc(di.ad)} <span class="tag" style="background:#2fa84a">Sv.${iv.l}</span></h4><p>${T.ad} · Kapasite ${distCap(iv)} otobüs · Gelir ${fmt(distInc(p,di,iv)*60*incMult())}/dk</p><p>Yolcu potansiyeli: ${di.pot}/100</p><div class="bar"><i style="width:${di.pot}%"></i></div>${conns.length?`<p>🔗 Bağlantılar: ${conns.map(esc).join(', ')}</p>`:''}<div class="row">${iv.l<5?costBtn('distUp',distUpCost(p,di,iv),'⬆ Geliştir',`data-pl="${p.pl}" data-d="${esc(di.ad)}"`):'<span class="tag" style="background:#ff9f1c">Maks.</span>'}${inv>1?`<button class="btn p sm" data-a="connPick" data-pl="${p.pl}" data-d="${esc(di.ad)}">🔗 Bağlantı kur</button>`:''}</div></div></div>`;}
+   const sel=R.selType[p.pl+'|'+di.ad]||types[0];
+   return`<div class="card ${info.st==='kilitli'?'lock':''}"><div class="ic">${info.st==='kilitli'?'🔒':'📍'}</div><div class="bd"><h4>${esc(di.ad)} <span class="tag" style="background:${info.st==='kilitli'?'#8a8f9c':'#ffcf3f'};color:#222">${info.st==='kilitli'?'Kilitli':'Açılabilir'}</span></h4><p>Yolcu potansiyeli: ${di.pot}/100</p><div class="bar"><i style="width:${di.pot}%"></i></div>
+    ${info.st==='kilitli'?`<p>Açılma şartları: ${info.conds.map(esc).join(' · ')}</p>`:`<div class="seg" style="margin-top:6px">${types.map(k=>`<button class="${k===sel?'on':''}" data-a="dType" data-pl="${p.pl}" data-d="${esc(di.ad)}" data-t="${k}">${TT[k].ik} ${TT[k].ad}</button>`).join('')}</div><p>Terminal kapasitesi: ${TT[sel].kap} otobüs · Gelir: ${fmt(distInc(p,di,{t:sel,l:1})*60)}/dk</p><div class="row">${costBtn('distInv',distBase(p,di,sel),'🏗️ Yatırım yap',`data-pl="${p.pl}" data-d="${esc(di.ad)}" data-t="${sel}"`)}</div>`}</div></div>`;}).join('');
+  return h;},
+ set(){return`<div class="card"><div class="ic">🔊</div><div class="bd"><h4>Sesler</h4><div class="seg"><button class="${S.set.sound?'on':''}" data-a="setSound" data-v="1">Açık</button><button class="${!S.set.sound?'on':''}" data-a="setSound" data-v="0">Kapalı</button></div></div></div>
+  <div class="card"><div class="ic">🎨</div><div class="bd"><h4>Grafik kalitesi</h4><p>Düşük: gölgesiz, 30 FPS sınırı, daha az yolcu/ağaç (yeniden yükler)</p><div class="seg"><button class="${S.set.q==='high'?'on':''}" data-a="setQ" data-v="high">Yüksek</button><button class="${S.set.q==='low'?'on':''}" data-a="setQ" data-v="low">Düşük (performans)</button></div></div></div>
+  <div class="card"><div class="ic">📈</div><div class="bd"><h4>FPS göstergesi</h4><div class="seg"><button class="${S.set.fps?'on':''}" data-a="setFps" data-v="1">Göster</button><button class="${!S.set.fps?'on':''}" data-a="setFps" data-v="0">Gizle</button></div></div></div>
+  <div class="card"><div class="ic">💾</div><div class="bd"><h4>Kayıt</h4><p>Oyun her 10 saniyede ve çıkarken otomatik kaydedilir (bu cihazın tarayıcısında).</p><div class="row"><button class="btn p" data-a="saveNow">Şimdi kaydet</button><button class="btn r" data-a="reset">Kaydı sıfırla</button></div></div></div>
+  <div class="card"><div class="ic">🗂️</div><div class="bd"><h4>Veri</h4><p>${DATA_CHECK.il} il · ${DATA_CHECK.ilce} ilçe (${DATA_CHECK.merkez} merkez ilçe + ${DATA_CHECK.diger} ilçe)${DATA_CHECK.dup.length?' · Tekrar: '+DATA_CHECK.dup.join(','):' · Tekrar yok'}</p><p>Kaynak: İçişleri Bakanlığı mülki idare bölümleri yapısı. Nüfuslar yaklaşık, ilçe potansiyelleri oyun içi tahmindir.</p></div></div>
+  <p class="note">Otogar Empire · v0.1 · Tüm firma adları kurgusaldır.</p>`;}
+};
+function openFacModal(id){const f=FAC[id],l=F(id),lock=S.level<f.lvl,mx=facMax(id);sfx('click');
+ modal(`<div style="font-size:44px">${f.ik}</div><h3>${f.ad}</h3><p>${f.e}</p><p><b>Seviye: ${l}/${mx}</b></p>${lock?`<p>🔒 Seviye ${f.lvl} gerekli</p>`:l>=mx?'<p>✅ Maksimum seviye</p>':`<p>${l?'Geliştirme':'Kurulum'} maliyeti: <b>${fmt(facCost(id))}</b></p>`}<div class="row" style="justify-content:center">${!lock&&l<mx?costBtn('fac',facCost(id),l?'⬆ Geliştir':'🏗️ Kur',`data-id="${id}" data-m="1"`):''}<button class="btn p" data-a="closeModal">Kapat</button></div>`);}
+function buyPlatform(){if(S.platforms>=PLATFORM_SLOTS)return toast('Tüm peron alanları dolu.');if(S.platforms>=platMax())return toast('Peron sınırı! "Peron Kapasitesi" yükseltmesini yap.');if(!pay(platCost()))return;S.platforms++;qAdd('peron');rebuildPlatforms();sfx('build');toast(`🚏 Peron ${S.platforms} açıldı!`);focusOn(platX(S.platforms-1),-6,44);afterChange();}
+function afterChange(){renderSheet();updHUD(true);if(R.mapOpen){drawProvinces();updMapInfo();}saveGame();}
+function bestRoute(){let best=null,bv=-1;for(const r of S.routes){if(r.f!==34)continue;const n=S.buses.filter(b=>b.r===r.id).length;const v=routeDemand(r)*60/(1+n);if(v>bv){bv=v;best=r;}}return best||S.routes[0];}
+function levelUp(){const ts=levelTasks(S.level);if(S.level>=MAX_LEVEL)return toast('Maksimum seviyedesin! 👑');if(!ts.every(x=>taskVal(x.k)>=x.h)){openPanel('gorev','asama');return;}
+ S.level++;const m=Math.round(1500*Math.pow(S.level,1.8));S.money+=m;S.jeton+=5;sfx('level');
+ const opened=PROV_LIST.filter(p=>p.req===S.level).map(p=>p.ad);const feats=[...Object.values(FAC).filter(f=>f.lvl===S.level).map(f=>f.ik+' '+f.ad),...Object.values(BUS_TYPES).filter(t=>t.lvl===S.level).map(t=>'🚌 '+t.ad),...COMPANIES.filter(c=>c.lvl===S.level).map(c=>'🤝 '+c.ad),...Object.values(UPG).filter(u=>u.lvl===S.level).map(u=>u.ik+' '+u.ad)];
+ modal(`<div style="font-size:54px">🎉</div><h3>Seviye ${S.level}!</h3><p><b>${levelTitle(S.level)}</b></p><p class="big">+${fmt(m)} · 💎5</p>${feats.length?`<p>Yeni açılanlar: ${feats.join(', ')}</p>`:''}${opened.length?`<p>🗺️ Açılabilir iller: ${opened.join(', ')}</p>`:''}<button class="btn o" data-a="closeModal">Harika!</button>`);
+ afterChange();}
+function grantDecor(){const pool=['cesme','heykel','cicek'];S.decor=S.decor||[];if(S.decor.length>=5)return false;S.decor.push(pool[S.decor.length%3]);rebuildDecor();return true;}
+function grantBus(t){if(S.buses.length>=fleetMax()+3){toast('Filo dolu, özel otobüs için yer aç.');return false;}const r=bestRoute();S.buses.push({id:S.nextId++,t,r:r?r.id:'',w:0,l:1});return true;}
+
+// ---- Eylemler ----
+const ACT={
+ none(){},settings(){openPanel('set');},panel(d){openPanel(d.p,d.t);},closeSheet,closeModal,
+ tab(d){R.sheetTab=d.t;renderSheet(true);},
+ map(){closeSheet();openMap();},mapClose(){$('#mapScr').classList.add('hidden');R.mapOpen=false;closeSheet();},
+ mapList(){const l=$('#mList');l.classList.toggle('hidden');if(!l.classList.contains('hidden'))renderMapList();},
+ mapRegion(d){mapRegion=d.r;mapFit();if(!$('#mList').classList.contains('hidden'))renderMapList();},
+ prov(d){openProvince(+d.pl);},
+ fac(d){const id=d.id,f=FAC[id];if(S.level<f.lvl||F(id)>=facMax(id))return;if(!pay(facCost(id)))return;const was=F(id);S.fac[id]=was+1;rebuildFac(id);sfx('build');qAdd('biz',['kafe','restoran','market','otopark','vip'].includes(id)?1:0);if(!was)toast(`🏗️ ${f.ad} kuruldu!`);else toast(`⬆ ${f.ad} Sv.${was+1}`);if(d.m)openFacModal(id);focusOn(f.pos[0],f.pos[1],Math.min(viewH,50));afterChange();},
+ facInfo(d){openFacModal(d.id);},look(d){const f=FAC[d.id];closeSheet();focusOn(f.pos[0],f.pos[1],40);},
+ plat(){buyPlatform();},
+ upg(d){const u=UPG[d.id];if(S.level<u.lvl||U(d.id)>=u.max)return;if(!pay(upgCost(d.id)))return;S.upg[d.id]=U(d.id)+1;sfx('build');toast(`⬆ ${u.ad} Sv.${U(d.id)}`);afterChange();},
+ buy(d){const T=BUS_TYPES[d.t];if(S.level<T.lvl)return;if(S.buses.length>=fleetMax())return toast('Filo sınırı dolu! "Otobüs Kapasitesi" yükselt.');if(!pay(T.fiyat))return;const r=bestRoute();S.buses.push({id:S.nextId++,t:d.t,r:r?r.id:'',w:0,l:1});qAdd('buses');sfx('build');toast(`🚌 ${T.ad} alındı → ${r?PROV[r.t].ad:'boşta'}`);afterChange();},
+ sell(d){const b=S.buses.find(x=>x.id==d.id);if(!b)return;confirmBox(`#${b.id} ${busT(b).ad} ${fmt(busValue(b))} karşılığında satılsın mı?`,()=>{S.money+=busValue(b);S.buses=S.buses.filter(x=>x!==b);toast('Otobüs satıldı.');afterChange();});},
+ repair(d){const b=S.buses.find(x=>x.id==d.id);if(!b||!pay(repairCost(b)))return;b.w=0;sfx('build');toast('🔧 Bakım tamamlandı.');afterChange();},
+ bupg(d){const b=S.buses.find(x=>x.id==d.id);if(!b||b.l>=5||!pay(busUpgCost(b)))return;b.l++;sfx('build');toast(`⬆ Otobüs #${b.id} Sv.${b.l}`);afterChange();},
+ assignBest(d){const b=S.buses.find(x=>!route(x.r));if(!b)return toast('Boşta otobüs yok. Filo sekmesinden hat değiştir veya yeni otobüs al.');b.r=d.r;toast(`🚌 #${b.id} hatta atandı.`);afterChange();},
+ closeRoute(d){const r=route(d.r);if(!r)return;confirmBox(`${PROV[r.f].ad} – ${PROV[r.t].ad} hattı kapatılsın mı? Otobüsler boşa çıkar.`,()=>{S.routes=S.routes.filter(x=>x!==r);S.buses.forEach(b=>{if(b.r===r.id)b.r='';});(R.wait[r.id]||[]).forEach(removePax);delete R.wait[r.id];afterChange();drawBoard();});},
+ cityOpen(d){const p=PROV[d.pl];if(cityState(p.pl)!=='acilabilir')return;if(!pay(p.cost))return;S.cities[p.pl]=S.cities[p.pl]||{d:{}};S.cities[p.pl].o=1;sfx('level');toast(`🔓 ${p.ad} açıldı! Hat talebi +%50, ilçeler yatırıma açık.`);rebuildFlags();afterChange();},
+ routeOpen(d){openRoute(+d.f,+d.t);},
+ routeOpenSel(d){const v=$('#newRouteDest');if(!v||!v.value)return toast('Uygun hedef il yok.');openRoute(+d.f,+v.value);},
+ dType(d){R.selType[d.pl+'|'+d.d]=d.t;renderSheet();},
+ distInv(d){const p=PROV[d.pl],di=p.distMap[d.d];if(distInfo(p,di).st!=='acilabilir')return;if(!pay(distBase(p,di,d.t)))return;S.cities[p.pl].d[di.ad]={t:d.t,l:1};qAdd('district');sfx('build');toast(`🏗️ ${di.ad} – ${TT[d.t].ad} kuruldu!`);afterChange();},
+ distUp(d){const p=PROV[d.pl],iv=S.cities[p.pl].d[d.d],di=p.distMap[d.d];if(!iv||iv.l>=5||!pay(distUpCost(p,di,iv)))return;iv.l++;sfx('build');toast(`⬆ ${d.d} Sv.${iv.l}`);afterChange();},
+ connPick(d){const p=PROV[d.pl];const others=Object.keys(S.cities[p.pl].d).filter(k=>k!==d.d&&!S.conns.find(c=>c.pl===p.pl&&((c.a===d.d&&c.b===k)||(c.b===d.d&&c.a===k))));
+  modal(`<h3>🔗 ${esc(d.d)} bağlantısı</h3><p>İki ilçe terminali arasında aktarma hattı kur. Maliyet: <b>${fmt(connCost(p))}</b></p>${others.length?others.map(k=>`<div class="row" style="justify-content:space-between"><span>${esc(k)} (+${fmt(connInc(p,d.d,k)*60)}/dk)</span><button class="btn sm" data-a="connDo" data-pl="${p.pl}" data-x="${esc(d.d)}" data-y="${esc(k)}">Kur</button></div>`).join(''):'<p>Bağlanacak başka ilçe terminali yok.</p>'}<button class="btn p" data-a="closeModal" style="margin-top:10px">Kapat</button>`);},
+ connDo(d){const p=PROV[d.pl];if(!pay(connCost(p)))return;S.conns.push({pl:p.pl,a:d.x,b:d.y});sfx('build');toast(`🔗 ${d.x} ↔ ${d.y} bağlantısı kuruldu`);closeModal();afterChange();},
+ compOn(d){const c=COMPANIES.find(x=>x.id===d.id);const free=S.platforms-Object.keys(RES).length;if(S.level<c.lvl)return;if(free-c.peron<1)return toast('Yeterli boş peron yok. Yeni peron aç.');
+  S.comp[c.id]={t:Date.now()};rebuildPlatforms();sfx('quest');toast(`🤝 ${c.ad} ile anlaşma yapıldı!`);afterChange();},
+ compOff(d){confirmBox('Anlaşma bitirilsin mi?',()=>{delete S.comp[d.id];rebuildPlatforms();afterChange();});},
+ levelUp(){levelUp();},
+ claim(d){qCheck();const daily=d.w==='d',defs=daily?dailyDefs():weeklyDefs(),def=defs[+d.i],h=(daily?S.q.dd:S.q.wd)[+d.i]||def.h,prog=daily?S.q.d:S.q.w,cl=daily?S.q.dc:S.q.wc;if(cl[def.k]||(prog[def.k]||0)<h)return;
+  cl[def.k]=1;S.money+=def.odul.m;S.jeton+=def.odul.j;let extra='';if(def.odul.bus&&grantBus('altin'))extra+=' + 🚌 Altın Kervan';if(def.odul.decor&&grantDecor())extra+=' + 🌳 Dekorasyon';sfx('quest');toast(`🎁 Ödül: ${def.odul.m?fmt(def.odul.m):''} 💎${def.odul.j}${extra}`);afterChange();},
+ shop(d){const cost={boost10:5,cash:8,decor:15,vipbus:40}[d.k];if(S.jeton<cost)return toast('Yeterli 💎 yok.');
+  if(d.k==='boost10'){S.boostUntil=Math.max(Date.now(),S.boostUntil)+600000;toast('⚡ 10 dakika x2 gelir!');}
+  else if(d.k==='cash'){const v=Math.max(S.ema,1)*600;S.money+=v;S.st.earned+=v;toast('💵 +'+fmt(v));}
+  else if(d.k==='decor'){if(!grantDecor())return toast('Dekorasyon alanı dolu.');toast('🌳 Dekorasyon eklendi! (cadde önü)');focusOn(0,36,40);}
+  else if(d.k==='vipbus'){if(!grantBus('altin'))return;toast('🚌 Altın Kervan filona katıldı!');}
+  S.jeton-=cost;sfx('quest');afterChange();},
+ boost(){audioInit();const now=Date.now();if(now<S.boostUntil)return toast('x2 gelir zaten aktif! ⚡');if(now<S.freeBoostAt)return toast(`Ücretsiz x2 için ${fmtT((S.freeBoostAt-now)/1000)} bekle (veya 💎 dükkanı).`);S.boostUntil=now+300000;S.freeBoostAt=now+900000;sfx('quest');toast('⚡ 5 dakika boyunca x2 gelir!');updHUD(true);},
+ focusNext(){R.focusI=(R.focusI+1)%FOCUS.length;const f=FOCUS[R.focusI];focusOn(f.x,f.z,f.h);toast('📍 '+f.ad);},
+ setSound(d){setSound(d.v==='1');renderSheet();},setFps(d){S.set.fps=+d.v;$('#fpsEl').style.display=S.set.fps?'block':'none';renderSheet();},
+ setQ(d){if(S.set.q===d.v)return;S.set.q=d.v;saveGame();location.reload();},
+ saveNow(){saveGame();toast('💾 Kaydedildi.');},
+ reset(){confirmBox('Tüm ilerleme silinecek. Bu işlem geri alınamaz!',()=>{localStorage.removeItem(SAVE_KEY);S=null;location.reload();});},
+ confirmYes(){const cb=R.confirmCb;closeModal();R.confirmCb=null;if(cb)cb();},
+ collectOff(d){const v=R.offline*(d.x==='2'?2:1);if(d.x==='2'){if(S.jeton<3)return toast('Yeterli 💎 yok.');S.jeton-=3;}S.money+=v;S.st.earned+=v;sfx('coin');closeModal();toast('💵 +'+fmt(v)+' toplandı!');updHUD(true);}
+};
+function openRoute(f,t){if(S.routes.find(r=>r.f===f&&r.t===t))return toast('Bu hat zaten var.');if(!cityOpen(f))return toast('Kalkış ili açık olmalı.');if(cityState(t)==='kilitli')return toast('Hedef il kilitli.');
+ if(!pay(routeOpenCost(f,t)))return;const r={id:'r'+(S.nextR++),f,t,pm:1,rev:0,cost:0,trips:0,pax:0};S.routes.push(r);qAdd('routes');sfx('build');
+ const idle=S.buses.find(b=>!route(b.r));if(idle){idle.r=r.id;}
+ toast(`🛣️ ${PROV[f].ad} – ${PROV[t].ad} hattı açıldı!${idle?' Boştaki otobüs atandı.':' Filo menüsünden otobüs ata.'}${f!==34&&!cityCap(f)?' ⚠️ Kalkış ilinde ilçe terminali kur!':''}`);drawBoard();afterChange();}
+function openProvince(pl){openPanel('prov',null,pl);}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;if(b.classList.contains('dis')){const a=b.dataset.a;if(['fac','plat','upg','buy','repair','bupg','cityOpen','routeOpen','distInv','distUp'].includes(a)){toast('Yeterli paran yok 💸');sfx('err');}else if(a==='compOn')toast('Yeterli boş peron yok.');return;}
+ audioInit();const fn=ACT[b.dataset.a];if(fn){if(b.dataset.a!=='none')sfx('click');fn(b.dataset);}});
+document.addEventListener('change',e=>{const s=e.target;if(s.dataset&&s.dataset.bus){const b=S.buses.find(x=>x.id==s.dataset.bus);if(b){b.r=s.value;toast(s.value?`🚌 #${b.id} yeni hatta atandı.`:`🚌 #${b.id} boşa alındı.`);afterChange();}}});
+document.addEventListener('input',e=>{const s=e.target;if(s.dataset&&s.dataset.route){const r=route(s.dataset.route);if(r){r.pm=+s.value;const el=document.getElementById('pm_'+r.id);if(el)el.textContent='x'+r.pm.toFixed(2).replace('.',',');R.sheetLock=performance.now();}}});
+$('#shBody').addEventListener('pointerdown',()=>R.sheetLock=performance.now());
+$('#shBody').addEventListener('scroll',()=>R.sheetLock=performance.now(),{passive:true});
+$('#modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal();});
+
+let lastHud=0,lastMoney=-1;
+function updHUD(force){const now=performance.now();if(!force&&now-lastHud<250)return;lastHud=now;
+ $('#tMoney').textContent=fmt(S.money);$('#tJet').textContent=S.jeton;$('#tLvl').textContent='Sv. '+S.level;
+ const ts=levelTasks(S.level),done=ts.filter(x=>taskVal(x.k)>=x.h).length;$('#sFill').style.width=(done/ts.length*100)+'%';$('#sTxt').textContent=`Aşama ${S.level} · ${levelTitle(S.level)} ${done}/${ts.length}`;
+ $('#bChest').classList.toggle('ready',done===ts.length&&S.level<MAX_LEVEL);
+ const nx=ts.find(x=>taskVal(x.k)<x.h);const hint=$('#hint');if(nx&&!R.sheet&&!R.mapOpen){const v=taskVal(nx.k);hint.style.display='';hint.innerHTML=`${esc(nx.ad(nx.h))}<div class="hb"><i style="width:${v/nx.h*100}%"></i><b>${nx.k==='earned'?fmt(v)+'/'+fmt(nx.h):fmtN(v)+'/'+fmtN(nx.h)}</b></div>`;}else if(!nx&&!R.sheet&&!R.mapOpen){hint.style.display='';hint.innerHTML='🎁 Tüm görevler tamam! Sandığa dokun ve seviye atla.';}else hint.style.display='none';
+ let inc=0;for(const k in R.rate)inc+=k[0]==='-'?-R.rate[k]:R.rate[k];$('#cInc').textContent=(inc>=0?'+':'')+fmt(inc*60)+'/dk';$('#cInc').style.color=inc>=0?'#8ff07f':'#ff9a8a';
+ $('#cSat').textContent=(R.sat>70?'😊':R.sat>45?'😐':'😟')+' %'+Math.round(R.sat);$('#cPax').textContent=`🧍 ${totalWaiting()+R.ticketQ.length} bekliyor`;
+ const h=S.day*24,hh=Math.floor(h),mm=Math.floor((h-hh)*60);$('#cClock').textContent=(h>=6.5&&h<19?'☀️':'🌙')+` ${String(hh).padStart(2,'0')}:${String(mm).padStart(2,'0')}`;
+ const now2=Date.now(),bb=$('#bBoost'),bt=$('#bTime');if(now2<S.boostUntil){bb.classList.add('on');bt.textContent='⚡ '+fmtT((S.boostUntil-now2)/1000);}else{bb.classList.remove('on');bt.textContent=now2<S.freeBoostAt?'⏳ '+fmtT((S.freeBoostAt-now2)/1000):'05:00 x2';}
+ qCheck();let ready=0;dailyDefs().forEach((d,i)=>{if(!S.q.dc[d.k]&&(S.q.d[d.k]||0)>=(S.q.dd[i]||d.h))ready++;});weeklyDefs().forEach((d,i)=>{if(!S.q.wc[d.k]&&(S.q.w[d.k]||0)>=(S.q.wd[i]||d.h))ready++;});const qd=$('#qDot');qd.style.display=ready?'block':'none';qd.textContent=ready;}
+
+/* ============================ GECE / GÜNDÜZ ============================ */
+const skyDay=new THREE.Color(0x8fd3ff),skyNight=new THREE.Color(0x1b2140),skyDusk=new THREE.Color(0xf6a26b),_c=new THREE.Color();
+function updateDay(dt){S.day=(S.day+dt/300)%1;const h=S.day*24;const night=h<5?1:h<7?(7-h)/2:h<18?0:h<20?(h-18)/2:1;const dusk=Math.max(0,1-Math.abs(h-18.5)/1.5)+Math.max(0,1-Math.abs(h-6)/1.2);
+ _c.copy(skyDay).lerp(skyDusk,clamp01(dusk)*0.6).lerp(skyNight,night);scene.background.copy(_c);scene.fog.color.copy(_c);
+ hemi.intensity=0.8-night*0.5;sunL.intensity=0.85*(1-night)+0.1;const a=(h/24)*Math.PI*2;sunL.position.set(camTarget.x+Math.cos(a)*-80+40,90,camTarget.z+50);sunL.target.position.set(camTarget.x,0,camTarget.z);
+ winMat.emissiveIntensity=night*0.95;bulbMat.color.setHex(night>0.3?0xfff1a0:0xd8d8d8);}
+
+/* ============================ ÇEVRİMDIŞI ============================ */
+function offlineCheck(sec){if(sec<60)return;const cap=4*3600;const s=Math.min(sec,cap);const income=Math.max(0,S.ema)*s*0.5;
+ let trips=0,pax=0;for(const b of S.buses){const r=route(b.r);if(!r)continue;const cyc=tripSec(r,b)+10;const n=Math.floor(s/cyc*0.5);trips+=n;pax+=n*Math.round(busCap(b)*0.6);}
+ S.st.trips+=trips;S.st.pax+=pax;qAdd('trips',trips);qAdd('pax',pax);R.offline=income;
+ modal(`<div style="font-size:48px">🌙</div><h3>Tekrar hoş geldin!</h3><p>Sen yokken (${fmtT(s)}${sec>cap?', en fazla 4 saat':''}) otogarın çalışmaya devam etti.</p><p class="big">${fmt(income)}</p><p>🚌 ${fmtN(trips)} sefer tamamlandı · 🧍 ${fmtN(pax)} yolcu taşındı</p><p>📋 Aşama görevleri: ${levelTasks(S.level).filter(x=>taskVal(x.k)>=x.h).length}/${levelTasks(S.level).length}</p><div class="row" style="justify-content:center"><button class="btn" data-a="collectOff" data-x="1">Topla</button><button class="btn o" data-a="collectOff" data-x="2">💎3 ile x2 topla</button></div>`);}
+
+/* ============================ DÖNGÜ ============================ */
+let last=performance.now(),fpsAcc=0,fpsN=0,fpsT=0,skip=0,boardT=0,mapBusT=0,saveT=0;
+function loop(now){requestAnimationFrame(loop);let dt=(now-last)/1000;
+ if(S.set.q==='low'&&dt<1/34){return;}last=now;dt=Math.min(dt,0.1);
+ fpsN++;fpsT+=dt;if(fpsT>=1){$('#fpsEl').textContent=Math.round(fpsN/fpsT)+' FPS';fpsN=0;fpsT=0;}
+ if(camAnim){camAnim.t=Math.min(1,camAnim.t+dt*2.2);const e=1-Math.pow(1-camAnim.t,3);camTarget.x=camAnim.fx+(camAnim.tx-camAnim.fx)*e;camTarget.z=camAnim.fz+(camAnim.tz-camAnim.fz)*e;viewH=camAnim.fh+(camAnim.th-camAnim.fh)*e;updateCam();if(camAnim.t>=1)camAnim=null;}
+ R.econT+=dt;if(R.econT>=1){R.econT-=1;econTick();}
+ processTickets(dt);updatePax(dt);updateBuses(dt);updateCompanies(dt);updateDay(dt);
+ for(const c of R.cars){c.m.position.x+=c.dir*c.sp*dt;if(c.m.position.x>90)c.m.position.x=-90;if(c.m.position.x<-90)c.m.position.x=90;}
+ for(const c of R.clouds){c.position.x+=dt*1.5;if(c.position.x>120)c.position.x=-120;}
+ boardT+=dt;if(boardT>2){boardT=0;drawBoard();}
+ if(R.mapOpen){mapBusT+=dt;if(mapBusT>0.25){mapBusT=0;drawMapBuses();}}
+ saveT+=dt;if(saveT>10){saveT=0;saveGame();}
+ updateOverlays();updHUD();
+ renderer.render(scene,camera);}
+let sheetTimer=setInterval(()=>{if(!R.sheet||performance.now()-R.sheetLock<1500||!$('#modal').classList.contains('hidden'))return;const ok=R.sheet==='otogar'||R.sheet==='gorev'||R.sheet==='sirket'||(R.sheet==='filo'&&R.sheetTab==='al');if(ok)renderSheet();},1500);
+
+document.addEventListener('visibilitychange',()=>{if(document.hidden){saveGame();R.hiddenAt=Date.now();}else if(R.hiddenAt){const s=(Date.now()-R.hiddenAt)/1000;R.hiddenAt=0;last=performance.now();offlineCheck(s);}});
+addEventListener('pagehide',saveGame);addEventListener('beforeunload',saveGame);
+
+function start(){
+ $('#loadBar').style.width='35%';
+ if(typeof THREE==='undefined'){$('#loadMsg').innerHTML='3D kütüphanesi (Three.js) yüklenemedi.<br>İnternet bağlantını kontrol edip sayfayı yenile.';return;}
+ try{init3D();}catch(e){$('#loadMsg').textContent='WebGL başlatılamadı: '+e.message;return;}
+ qCheck();RES=reservedPlatforms();initControls();buildOverlays();ACTIVE_ABS=originActiveSet();
+ for(let i=0;i<3;i++)econTick();
+ for(const r of S.routes){if(r.f!==34)continue;const w=R.wait[r.id]||(R.wait[r.id]=[]);for(let i=0;i<18;i++){const m=getPaxMesh();visCount++;const sp=seatPos();m.position.set(sp.x,0,sp.z);w.push({r:r.id,st:'toSeat',m,wp:[],sp:3});R.pax.push(w[w.length-1]);}}
+ $('#fpsEl').style.display=S.set.fps?'block':'none';
+ $('#loadBar').style.width='100%';$('#loadMsg').textContent='Otogar hazır!';const go=$('#goBtn');go.style.display='block';updHUD(true);
+ go.onclick=()=>{audioInit();engineStart();$('#loading').classList.add('out');setTimeout(()=>{$('#loading').style.display='none';},850);};
+ const off=(Date.now()-(S.lastSave||Date.now()))/1000;
+ if(FIRST_RUN){modal(`<div style="font-size:48px">🚌</div><h3>Otogarına hoş geldin!</h3><p>İstanbul'daki küçük otogarı devraldın: <b>3 peron, 2 otobüs</b> ve küçük bir bilet gişesi.</p><p>👉 Otobüsler perona yanaşıp yolcu alır, sefere çıkınca para kazanırsın.<br>👉 Haritadaki <b>+</b> balonlarına dokunarak tesis kur, peron aç.<br>👉 🗺️ Harita'dan yeni iller, ilçeler ve hatlar aç.</p><p class="note">Sürükle: kamerayı kaydır · İki parmak / tekerlek: yakınlaştır</p><button class="btn o" data-a="closeModal">Başla!</button>`);saveGame();}
+ else offlineCheck(off);
+ requestAnimationFrame(t=>{last=t;loop(t);});
+ window.TOT={S,R,PROV,DATA_CHECK};
+}
+window.addEventListener('error',e=>{const d=document.createElement('div');d.style.cssText='position:fixed;bottom:0;left:0;right:0;z-index:200;background:#b00;color:#fff;font:12px monospace;padding:4px';d.textContent='Hata: '+e.message+' ('+(e.lineno||'')+')';document.body.appendChild(d);setTimeout(()=>d.remove(),8000);});
+start();
+</script>
+</body>
+</html>
