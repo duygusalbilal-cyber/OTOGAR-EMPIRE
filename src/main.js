@@ -14,7 +14,7 @@ import { initAgents, updateAgents } from './world/agents.js';
 import { simStep, econSecond, offlineEarnings, firmOf, ST, F } from './economy.js';
 import { updateHUD, initPops, popAt, initOverlays, updateOverlays, toast, modal } from './ui/hud.js';
 import { initPanels, autoRefresh, handleTap3D, showOffline } from './ui/panels.js';
-import { audioInit, engineStart, sfx, anons } from './audio.js';
+import { audioInit, audioPause, engineStart, sfx, anons } from './audio.js';
 import { bus, fmt } from './utils.js';
 import { levelTitle } from './economy.js';
 import { FAC, FIRMS, STAFF } from '../data/config.js';
@@ -71,6 +71,8 @@ function welcome() {
 /* ---------- Olaylar (ekonomi → görsel/arayüz) ---------- */
 let cancelToastT = 0;
 function wireEvents() {
+  // Her dokunuş sesi açar/sürdürür (iOS askıya alabilir)
+  for (const ev of ['pointerdown', 'touchend', 'keydown']) document.addEventListener(ev, audioInit, { passive: true });
   bus.on('toast', toast); bus.on('sfx', sfx);
   bus.on('facChanged', k => {
     if (k === 'peron') B.rebuildPerons(); else if (k === 'park') B.rebuildPark(); else if (k === 'yazihane') B.rebuildBooths();
@@ -79,7 +81,7 @@ function wireEvents() {
   });
   bus.on('boothsChanged', () => { B.rebuildBooths(); W.camDirty = true; });
   bus.on('routesChanged', () => B.drawBoard());
-  bus.on('depart', d => { if (d.v > 0) { popAt(d.x, 4.5, d.z, '+' + fmt(d.v)); if (Math.random() < 0.35) sfx('coin'); } });
+  bus.on('depart', d => { sfx('engine'); if (d.v > 0) { popAt(d.x, 4.5, d.z, '+' + fmt(d.v)); if (Math.random() < 0.5) setTimeout(() => sfx('coin'), 250); } });
   bus.on('dock', d => {
     if (Math.random() < 0.3) sfx('horn');
     if (ST('anonsci')) anons(`Sayın yolcularımız, ${firmOf(d.r.f).ad} firmasının ${destOf(d.r.d).ad} seferi, ${d.peron + 1} numaralı perondan hareket etmek üzeredir. İyi yolculuklar dileriz.`);
@@ -92,6 +94,7 @@ function wireEvents() {
     modal(`<div style="font-size:50px">🎉</div><h3>Seviye ${L}!</h3><p><b>${levelTitle(L)}</b></p>${yeni.length ? `<p>Yeni: ${yeni.join(', ')}</p>` : ''}<p>Yeni il ve ilçe hatları açılabilir oldu.</p><button class="btn" data-a="closeModal">Harika!</button>`);
   });
   document.addEventListener('visibilitychange', () => {
+    audioPause(document.hidden);
     if (document.hidden) { saveState(); hiddenAt = Date.now(); }
     else if (hiddenAt) { const s = (Date.now() - hiddenAt) / 1000; hiddenAt = 0; last = performance.now(); if (s > 60) showOffline(offlineEarnings(s)); }
   });

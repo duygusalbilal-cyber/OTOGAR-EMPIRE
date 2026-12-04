@@ -6,10 +6,34 @@ import { G } from './state.js';
 let AC = null, amb = null, lastAnons = 0;
 const on = () => G.S && G.S.set.sound;
 
-export function audioInit() {
-  if (AC || !on()) return;
-  try { AC = new (window.AudioContext || window.webkitAudioContext)(); ambient(); } catch (e) { AC = null; }
+/* iPhone: sessiz moddayken Web Audio kısılır. Ses oturumunu "playback" yapınca
+   oyun sesleri sessiz anahtarı açıkken de duyulur (Safari 17+: audioSession,
+   eski sürümler: sessiz bir <audio> döngüsü aynı etkiyi verir). */
+let silentEl = null;
+function silentWavUrl() {
+  const n = 8000, buf = new ArrayBuffer(44 + n), v = new DataView(buf);
+  const w = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+  w(0, 'RIFF'); v.setUint32(4, 36 + n, true); w(8, 'WAVE'); w(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+  v.setUint32(24, 8000, true); v.setUint32(28, 8000, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true); w(36, 'data'); v.setUint32(40, n, true);
+  for (let i = 0; i < n; i++) v.setUint8(44 + i, 128);
+  return URL.createObjectURL(new Blob([buf], { type: 'audio/wav' }));
 }
+function unlockIOS() {
+  try { if (navigator.audioSession) { navigator.audioSession.type = 'playback'; return; } } catch (e) { /* yok */ }
+  if (!silentEl) { silentEl = new Audio(silentWavUrl()); silentEl.loop = true; silentEl.setAttribute('playsinline', ''); }
+  silentEl.play().catch(() => {});
+}
+/** Her dokunuşta çağrılabilir: ses motorunu oluşturur / askıdaysa sürdürür */
+export function audioInit() {
+  if (!on()) return;
+  unlockIOS();
+  if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { AC = null; return; } }
+  if (AC.state !== 'running') AC.resume().catch(() => {});
+  // iOS'ta context'i "açmak" için boş bir tampon çal
+  try { const b = AC.createBuffer(1, 1, 22050), s = AC.createBufferSource(); s.buffer = b; s.connect(AC.destination); s.start(0); } catch (e) { /* */ }
+  ambient();
+}
+export function audioPause(hidden) { if (silentEl) hidden ? silentEl.pause() : (on() && silentEl.play().catch(() => {})); if (AC && !hidden && on()) AC.resume().catch(() => {}); }
 function tone(f, d, type = 'sine', v = 0.1, f2) {
   if (!AC || !on()) return;
   const t = AC.currentTime, o = AC.createOscillator(), g = AC.createGain();
@@ -38,10 +62,10 @@ function ambient() {
   for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
   const src = AC.createBufferSource(); src.buffer = buf; src.loop = true;
   const fl = AC.createBiquadFilter(); fl.type = 'bandpass'; fl.frequency.value = 480; fl.Q.value = 0.6;
-  amb = AC.createGain(); amb.gain.value = on() ? 0.016 : 0;
+  amb = AC.createGain(); amb.gain.value = on() ? 0.03 : 0;
   src.connect(fl); fl.connect(amb); amb.connect(AC.destination); src.start();
 }
-export function setSound(v) { G.S.set.sound = v ? 1 : 0; if (v) audioInit(); if (amb) amb.gain.value = v ? 0.016 : 0; if (!v && window.speechSynthesis) speechSynthesis.cancel(); }
+export function setSound(v) { G.S.set.sound = v ? 1 : 0; if (v) { audioInit(); sfx('coin'); } else if (silentEl) silentEl.pause(); if (amb) amb.gain.value = v ? 0.03 : 0; if (!v && window.speechSynthesis) speechSynthesis.cancel(); }
 
 /** Açılışta otobüs motoru çalıştırma + gaz + korna */
 export function engineStart() {
