@@ -121,6 +121,7 @@ const R_ = {
     const S = G.S, seg = (a, v, cur, txt) => `<button class="${cur ? 'on' : ''}" data-a="${a}" data-v="${v}">${txt}</button>`;
     return `<div class="card"><div class="ic">🔊</div><div class="bd"><h4>Ses</h4><div class="seg">${seg('setSound', 1, S.set.sound, 'Açık')}${seg('setSound', 0, !S.set.sound, 'Kapalı')}</div></div></div>
     <div class="card"><div class="ic">📢</div><div class="bd"><h4>Sesli anons</h4><p>Anonsçu işe alındığında kalkışlar sesli duyurulur.</p><div class="seg">${seg('setAnons', 1, S.set.anons, 'Açık')}${seg('setAnons', 0, !S.set.anons, 'Kapalı')}</div></div></div>
+    <div class="card"><div class="ic">🗣️</div><div class="bd"><h4>Sokak sesleri</h4><p>Çığırtkanlar, simitçi, çaycı, muavin ve yolcular konuşur (cihazın Türkçe sesi).</p><div class="seg">${seg('setSokak', 1, S.set.sokak, 'Açık')}${seg('setSokak', 0, !S.set.sokak, 'Kapalı')}</div></div></div>
     <div class="card"><div class="ic">🎨</div><div class="bd"><h4>Grafik</h4><p>Otomatik: FPS düşerse çözünürlüğü kendisi ayarlar.</p><div class="seg">${seg('setQ', 'auto', S.set.q === 'auto', 'Otomatik')}${seg('setQ', 'high', S.set.q === 'high', 'Yüksek')}${seg('setQ', 'low', S.set.q === 'low', 'Performans')}</div></div></div>
     <div class="card"><div class="ic">📈</div><div class="bd"><h4>FPS göstergesi</h4><div class="seg">${seg('setFps', 1, S.set.fps, 'Göster')}${seg('setFps', 0, !S.set.fps, 'Gizle')}</div></div></div>
     <div class="card"><div class="ic">📊</div><div class="bd"><h4>İstatistik</h4><div class="kv"><span>Taşınan yolcu</span><b>${fmtN(S.stats.pax)}</b><span>Sefer</span><b>${fmtN(S.stats.trips)}</b><span>Toplam kazanç</span><b>${fmt(S.stats.earned)}</b><span>Kaçan yolcu</span><b>${fmtN(S.stats.lost)}</b><span>İptal sefer</span><b>${fmtN(S.stats.cancel)}</b><span>Prestij</span><b>⭐ ${E.prestige()} (+%${(E.prestige() * 0.5).toFixed(1).replace('.', ',')} gelir)</b></div></div></div>
@@ -185,6 +186,7 @@ const ACT = {
   mapRegion: d => MAP.setRegion(d.r),
   ov: d => { if (d.k === 'booth') openPanel('firma'); else if (d.id === 'peron') ACT.fac({ id: 'peron' }); else openFacModal(d.id); },
   setSound: d => { setSound(d.v === '1'); render(); }, setAnons: d => { G.S.set.anons = +d.v; render(); },
+  setSokak: d => { G.S.set.sokak = +d.v; if (!G.S.set.sokak && window.speechSynthesis) speechSynthesis.cancel(); render(); },
   setFps: d => { G.S.set.fps = +d.v; $('#fpsEl').style.display = G.S.set.fps ? 'block' : 'none'; render(); },
   setQ: d => { if (G.S.set.q !== d.v) { G.S.set.q = d.v; saveState(); location.reload(); } },
   save: () => { saveState(); toast('💾 Kaydedildi'); },

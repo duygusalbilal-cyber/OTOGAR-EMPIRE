@@ -32,6 +32,9 @@ data/config.js        Denge ayarları: tesisler, personel, firmalar, otobüs tip
 assets/img/           İkon ve açılış görseli
 assets/sfx/           Ses efektleri (sentezle üretilmiş, telifsiz)
 tools/sfx_uret.py     Ses efektlerini yeniden üreten betik (numpy + scipy + ffmpeg)
+assets/voices/        Gerçek insan sesi kayıtları (isteğe bağlı)
+data/voices.json      Hangi kaydın hangi karaktere (çığırtkan, simitçi, çaycı…) ait olduğu
+src/street.js         Sokak ağzı: çığırtkan, simitçi, çaycı, muavin ve yolcu konuşmaları
 src/main.js           Açılış + requestAnimationFrame döngüsü
 src/state.js          Kayıt / yükleme
 src/data.js           Konum verisi ve türetilmiş alanlar

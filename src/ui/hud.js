@@ -104,6 +104,26 @@ export function updateOverlays(dt) {
 }
 
 /* ---------- Bildirim ve modal ---------- */
+/* ---------- Konuşma balonları (sokak ağzı) ---------- */
+const bubbles = []; let bubI = 0;
+const WHO_IK = { cigirtkan: '📣', simitci: '🥯', cayci: '🍵', muavin: '🧑‍✈️', taksici: '🚕', yolcu: '🧳', cocuk: '🧒' };
+export function bubbleAt(x, y, z, text, who) {
+  if (!bubbles.length) { const box = $('#pops'); for (let i = 0; i < 3; i++) { const d = document.createElement('div'); d.className = 'bub'; box.appendChild(d); bubbles.push({ el: d, x: 0, y: 0, z: 0, t: 0 }); } }
+  const b = bubbles[bubI++ % bubbles.length];
+  b.x = x; b.y = y; b.z = z; b.t = performance.now() + 3600;
+  b.el.textContent = (WHO_IK[who] || '💬') + ' ' + text; b.el.className = 'bub'; void b.el.offsetWidth; b.el.className = 'bub show';
+  b.w = b.el.offsetWidth; placeBubble(b);
+}
+function placeBubble(b) {
+  const s = toScreen(b.x, b.y, b.z), hw = (b.w || 120) / 2;
+  const x = Math.min(Math.max(s.x, hw + 6), innerWidth - hw - 6), y = Math.min(Math.max(s.y, 170), innerHeight - 170);
+  b.el.style.transform = `translate3d(${x | 0}px,${y | 0}px,0) translate(-50%,-100%)`;
+}
+export function updateBubbles() {
+  const now = performance.now();
+  for (const b of bubbles) { if (b.t > now) placeBubble(b); else if (b.t) { b.t = 0; b.el.className = 'bub'; } }
+}
+
 export function toast(t) {
   const box = $('#toasts'), el = document.createElement('div');
   el.className = 'toast'; el.textContent = t; box.appendChild(el);

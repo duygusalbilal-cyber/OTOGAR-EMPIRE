@@ -232,8 +232,57 @@ def ambient():
     mix = reverb(x + steps, 2.0, 0.45, 3000)[:n] + traffic * 0.35
     return fit(loopify(mix, 0.6), 0.75)
 
+# ---------------- Günlük hayat sesleri ----------------
+def bavul():
+    """Bavul tekerleği: karo derzlerinden geçen tıkırtılar + yuvarlanma"""
+    d = 2.2; t = t_(d); x = lp(noise(d), 300) * 0.5 * (0.6 + 0.4 * np.sin(2 * np.pi * 0.5 * t))
+    p = 0.0
+    while p < d - 0.05:
+        s = int(p * SR); k = np.arange(int(0.03 * SR)); x[s:s + len(k)] += bp(rng.standard_normal(len(k)), 800, 3500) * np.exp(-k / (0.004 * SR)) * 0.9
+        p += 0.16 + rng.random() * 0.02
+    x *= env(len(x), 0.3, 0.6)
+    return fit(reverb(x, 1.2, 0.3))
+
+def cay_bardak():
+    """İnce belli çay bardağına kaşık: iki üç tık"""
+    d = 1.0; x = np.zeros(int(d * SR))
+    for i, st in enumerate((0.0, 0.12, 0.31)):
+        b = bell(2950 + i * 40, 0.5, ((1, 1, .5), (2.32, .5, .3), (4.1, .25, .15))); s = int(st * SR); x[s:s + len(b)] += b * (1 - i * 0.2)
+    x *= env(len(x), 0.001, 0.3)
+    return fit(reverb(x, 0.8, 0.25), 0.7)
+
+def marti():
+    """Martı: 3 'kyow' çağrısı (frekans süpürmeli, pürüzlü)"""
+    d = 2.0; x = np.zeros(int(d * SR))
+    for i in range(3):
+        L = 0.32 - i * 0.04; t = t_(L); f = 1500 - 700 * (t / L) ** 0.7 + 120 * np.sin(2 * np.pi * 30 * t)
+        ph = 2 * np.pi * np.cumsum(f) / SR
+        call = (np.sin(ph) + 0.6 * np.sin(2 * ph) + 0.35 * np.sin(3 * ph) + 0.2 * np.sin(4 * ph)) * (1 + 0.3 * rng.standard_normal(len(t)))
+        call = bp(call, 700, 6000) * np.sin(np.pi * t / L) ** 0.6
+        s = int((0.05 + i * 0.42) * SR); x[s:s + len(call)] += call * (1 - i * 0.15)
+    return fit(reverb(x, 1.5, 0.35), 0.6)
+
+def guvercin():
+    """Güvercin: kanat çırpma + 'guruldama'"""
+    d = 2.4; x = np.zeros(int(d * SR))
+    for i in range(7):
+        s = int((0.05 + i * 0.075) * SR); k = np.arange(int(0.05 * SR)); x[s:s + len(k)] += bp(rng.standard_normal(len(k)), 400, 3000) * np.sin(np.pi * k / len(k)) * 0.8
+    t = t_(1.0); coo = np.sin(2 * np.pi * (330 + 40 * np.sin(2 * np.pi * 2.2 * t)) * t) * (0.5 + 0.5 * np.sin(2 * np.pi * 9 * t)) * np.sin(np.pi * t)
+    s = int(1.1 * SR); x[s:s + len(coo)] += lp(coo, 900) * 0.6
+    return fit(reverb(x, 1.0, 0.25), 0.6)
+
+def klakson():
+    """Uzaktan araba kornası (iki kısa bip)"""
+    d = 1.2; x = np.zeros(int(d * SR))
+    for st, L in ((0.0, 0.18), (0.28, 0.35)):
+        t = t_(L); ph = 2 * np.pi * 420 * t
+        h = (signal.square(ph) * 0.5 + signal.square(ph * 1.26) * 0.4) * env(len(t), 0.01, 0.04)
+        s = int(st * SR); x[s:s + len(h)] += resonator(h, 900, 2) + lp(h, 2000) * 0.3
+    return fit(reverb(lp(x, 2500), 1.4, 0.45), 0.5)
+
 if __name__ == '__main__':
     for name, fn in [('engine_start', engine_start), ('engine_idle', engine_idle), ('bus_depart', bus_depart), ('air_brake', air_brake),
                      ('door', door), ('horn', horn), ('chime', chime), ('coin', coin), ('click', click), ('ticket', ticket),
-                     ('build', build), ('level', level), ('err', err), ('ambient', ambient)]:
+                     ('build', build), ('level', level), ('err', err), ('ambient', ambient),
+                     ('bavul', bavul), ('cay_bardak', cay_bardak), ('marti', marti), ('guvercin', guvercin), ('klakson', klakson)]:
         save(name, fn(), '64k' if name in ('ambient', 'engine_idle') else '96k')

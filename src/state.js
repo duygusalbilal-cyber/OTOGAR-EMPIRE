@@ -18,7 +18,7 @@ export function newState() {
     boostUntil: 0, freeBoostAt: 0,
     ema: 0, paxEma: 0,
     stats: { pax: 0, earned: 0, trips: 0, lost: 0, cancel: 0 },
-    set: { sound: 1, anons: 1, q: 'auto', fps: 0 },
+    set: { sound: 1, anons: 1, sokak: 1, q: 'auto', fps: 0 },
     last: Date.now(), tut: 0
   };
 }

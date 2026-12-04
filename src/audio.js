@@ -8,13 +8,16 @@
    ===================================================================== */
 import { G } from './state.js';
 
-const FILES = ['engine_start', 'engine_idle', 'bus_depart', 'air_brake', 'door', 'horn', 'chime', 'coin', 'click', 'ticket', 'build', 'level', 'err', 'ambient'];
+const FILES = ['engine_start', 'engine_idle', 'bus_depart', 'air_brake', 'door', 'horn', 'chime', 'coin', 'click', 'ticket', 'build', 'level', 'err', 'ambient',
+  'bavul', 'cay_bardak', 'marti', 'guvercin', 'klakson'];
 /** Ses başına karışım ayarları: vol ses düzeyi, max eşzamanlı, gap en kısa aralık (sn) */
 const MIX = {
   click: { vol: 0.35, max: 2, gap: 0.04 }, coin: { vol: 0.45, max: 2, gap: 0.22 }, ticket: { vol: 0.55, max: 2, gap: 0.1 },
   build: { vol: 0.75, max: 1, gap: 0.3 }, level: { vol: 0.85, max: 1, gap: 1 }, err: { vol: 0.45, max: 1, gap: 0.3 },
   horn: { vol: 0.42, max: 1, gap: 2.5 }, air_brake: { vol: 0.32, max: 2, gap: 0.6 }, door: { vol: 0.3, max: 2, gap: 0.6 },
-  bus_depart: { vol: 0.42, max: 2, gap: 1.2 }, chime: { vol: 0.7, max: 1, gap: 3 }, engine_start: { vol: 0.95, max: 1, gap: 3 }
+  bus_depart: { vol: 0.42, max: 2, gap: 1.2 }, chime: { vol: 0.7, max: 1, gap: 3 }, engine_start: { vol: 0.95, max: 1, gap: 3 },
+  bavul: { vol: 0.3, max: 1, gap: 3 }, cay_bardak: { vol: 0.35, max: 1, gap: 2 }, marti: { vol: 0.28, max: 1, gap: 6 },
+  guvercin: { vol: 0.3, max: 1, gap: 6 }, klakson: { vol: 0.25, max: 1, gap: 4 }
 };
 const ALIAS = { quest: 'level', engine: 'bus_depart', brake: 'air_brake' };
 
@@ -63,6 +66,7 @@ export function audioInit() {
     decodeAll();
   }
   if (AC.state !== 'running') AC.resume().catch(() => {});
+  unlockSpeech();
   try { const b = AC.createBuffer(1, 1, 22050), s = AC.createBufferSource(); s.buffer = b; s.connect(AC.destination); s.start(0); } catch (e) { /* */ }
 }
 export function audioPause(hidden) {
@@ -134,16 +138,50 @@ export function engineStart() {
   tryPlay();
 }
 
-/** Sesli kalkış anonsu: gong + Türkçe konuşma (en fazla 25 sn'de bir) */
+/* ---------- Konuşma (cihazın Türkçe sesi) ---------- */
+let ttsUnlocked = false, trVoices = [], anonsBusy = false;
+function loadVoices() { if (window.speechSynthesis) trVoices = speechSynthesis.getVoices().filter(x => x.lang && x.lang.toLowerCase().startsWith('tr')); }
+if (window.speechSynthesis) { loadVoices(); speechSynthesis.onvoiceschanged = loadVoices; }
+/** iOS: ilk konuşma bir dokunuş içinde başlamalı */
+export function unlockSpeech() {
+  if (ttsUnlocked || !window.speechSynthesis) return;
+  ttsUnlocked = true;
+  try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } catch (e) { /* */ }
+}
+export const speechReady = () => !!window.speechSynthesis && on();
+export const speaking = () => anonsBusy || (window.speechSynthesis && (speechSynthesis.speaking || speechSynthesis.pending));
+/** Konuş: pitch/rate ile farklı karakterler (çığırtkan, simitçi, muavin…) */
+export function say(text, { pitch = 1, rate = 1, vol = 1, voiceIdx = 0, onend } = {}) {
+  if (!speechReady()) return false;
+  try {
+    const u = new SpeechSynthesisUtterance(text); u.lang = 'tr-TR';
+    u.pitch = pitch; u.rate = rate; u.volume = vol;
+    if (trVoices.length) u.voice = trVoices[voiceIdx % trVoices.length];
+    if (onend) { u.onend = onend; u.onerror = onend; }
+    speechSynthesis.speak(u); return true;
+  } catch (e) { return false; }
+}
+/** Hazır kayıtlı ses dosyası (assets/voices) varsa onu çal */
+const voiceBuf = {};
+export function playVoiceFile(url, vol = 1) {
+  if (!AC || !on() || AC.state !== 'running') return false;
+  if (voiceBuf[url] === undefined) {
+    voiceBuf[url] = null;
+    fetch(url).then(r => r.ok ? r.arrayBuffer() : null).then(ab => ab && decode(ab)).then(b => { voiceBuf[url] = b; }).catch(() => {});
+    return false;
+  }
+  const b = voiceBuf[url]; if (!b) return false;
+  const s = AC.createBufferSource(); s.buffer = b; const g = AC.createGain(); g.gain.value = vol;
+  s.connect(g); g.connect(sfxBus); s.start(); return true;
+}
+export const ambientOneShot = name => play(name);
+
+/** Sesli kalkış anonsu: gong + Türkçe konuşma (en fazla 25 sn'de bir, önceliklidir) */
 export function anons(text) {
   if (!on() || !G.S.set.anons || !window.speechSynthesis) return;
   const now = Date.now(); if (now - lastAnons < 25000) return; lastAnons = now;
+  anonsBusy = true; speechSynthesis.cancel();                 // sokak seslerini kes
   play('chime', { jitter: 0 });
-  setTimeout(() => {
-    try {
-      const u = new SpeechSynthesisUtterance(text); u.lang = 'tr-TR'; u.rate = 0.95; u.pitch = 1; u.volume = 0.9;
-      const v = speechSynthesis.getVoices().find(x => x.lang && x.lang.toLowerCase().startsWith('tr')); if (v) u.voice = v;
-      speechSynthesis.speak(u);
-    } catch (e) { /* desteklenmiyor */ }
-  }, 1900);
+  setTimeout(() => { if (!say(text, { rate: 0.95, vol: 0.95, onend: () => { anonsBusy = false; } })) anonsBusy = false; }, 1900);
+  setTimeout(() => { anonsBusy = false; }, 15000);
 }

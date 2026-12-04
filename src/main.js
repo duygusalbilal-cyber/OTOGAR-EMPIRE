@@ -12,8 +12,9 @@ import { W, initScene, initControls, pick, frameScene } from './world/scene.js';
 import * as B from './world/build.js';
 import { initAgents, updateAgents, dockedCount } from './world/agents.js';
 import { simStep, econSecond, offlineEarnings, firmOf, ST, F } from './economy.js';
-import { updateHUD, initPops, popAt, initOverlays, updateOverlays, toast, modal } from './ui/hud.js';
+import { updateHUD, initPops, popAt, initOverlays, updateOverlays, toast, modal, updateBubbles } from './ui/hud.js';
 import { initPanels, autoRefresh, handleTap3D, showOffline } from './ui/panels.js';
+import { updateStreet } from './street.js';
 import { audioInit, audioPause, engineStart, sfx, anons, preloadAudio, setIdleLevel } from './audio.js';
 import { bus, fmt } from './utils.js';
 import { levelTitle } from './economy.js';
@@ -117,7 +118,7 @@ function frame(now) {
   if (n >= 5) acc = 0;
   secT += dt; if (secT >= 1) { secT -= 1; econSecond(); }
   // Görsel güncellemeler (her kare, hafif)
-  updateAgents(dt); B.animateWorld(dt); updateOverlays(dt);
+  updateAgents(dt); B.animateWorld(dt); updateOverlays(dt); updateStreet(dt); updateBubbles();
   // Seyrek işler
   hudT += dt; if (hudT > 0.25) { hudT = 0; updateHUD(); }
   boardT += dt; if (boardT > 1) { boardT = 0; B.drawBoard(); }
