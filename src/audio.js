@@ -1,15 +1,41 @@
 /* =====================================================================
-   SES: WebAudio ile üretilen efektler (dosya gerekmez) + sesli anons
+   SES MOTORU
+   • assets/sfx/*.mp3 örnekleri (tools/sfx_uret.py ile üretilir) WebAudio ile çalınır
+   • Ana kanal: kompresör → hoparlör (patlama/bozulma olmaz)
+   • Döngüler: terminal kalabalığı + perondaki otobüs rölantisi (otobüs sayısına göre)
+   • Her çalışta hafif perde/ses farkı → tekrar hissi azalır
+   • iPhone: sessiz modda da çalması için ses oturumu "playback" yapılır
    ===================================================================== */
 import { G } from './state.js';
 
-let AC = null, amb = null, lastAnons = 0;
+const FILES = ['engine_start', 'engine_idle', 'bus_depart', 'air_brake', 'door', 'horn', 'chime', 'coin', 'click', 'ticket', 'build', 'level', 'err', 'ambient'];
+/** Ses başına karışım ayarları: vol ses düzeyi, max eşzamanlı, gap en kısa aralık (sn) */
+const MIX = {
+  click: { vol: 0.35, max: 2, gap: 0.04 }, coin: { vol: 0.45, max: 2, gap: 0.22 }, ticket: { vol: 0.55, max: 2, gap: 0.1 },
+  build: { vol: 0.75, max: 1, gap: 0.3 }, level: { vol: 0.85, max: 1, gap: 1 }, err: { vol: 0.45, max: 1, gap: 0.3 },
+  horn: { vol: 0.42, max: 1, gap: 2.5 }, air_brake: { vol: 0.32, max: 2, gap: 0.6 }, door: { vol: 0.3, max: 2, gap: 0.6 },
+  bus_depart: { vol: 0.42, max: 2, gap: 1.2 }, chime: { vol: 0.7, max: 1, gap: 3 }, engine_start: { vol: 0.95, max: 1, gap: 3 }
+};
+const ALIAS = { quest: 'level', engine: 'bus_depart', brake: 'air_brake' };
+
+let AC = null, master = null, sfxBus = null, ambGain = null, idleGain = null, silentEl = null;
+const raw = {}, BUF = {}, playing = {}, lastAt = {};
+let lastAnons = 0, loopsStarted = false;
 const on = () => G.S && G.S.set.sound;
 
-/* iPhone: sessiz moddayken Web Audio kısılır. Ses oturumunu "playback" yapınca
-   oyun sesleri sessiz anahtarı açıkken de duyulur (Safari 17+: audioSession,
-   eski sürümler: sessiz bir <audio> döngüsü aynı etkiyi verir). */
-let silentEl = null;
+/** Dosyaları önceden indir (ses motoru açılmadan da olur) */
+export function preloadAudio() {
+  for (const n of FILES) raw[n] = fetch(`assets/sfx/${n}.mp3`).then(r => (r.ok ? r.arrayBuffer() : null)).catch(() => null);
+}
+function decode(ab) {
+  return new Promise(res => { try { AC.decodeAudioData(ab, b => res(b), () => res(null)); } catch (e) { res(null); } });
+}
+async function decodeAll() {
+  await Promise.all(FILES.map(async n => { const ab = await raw[n]; if (ab && !BUF[n]) BUF[n] = await decode(ab.slice(0)); }));
+  startLoops();
+}
+
+/* ---------- iPhone sessiz mod çözümü ---------- */
 function silentWavUrl() {
   const n = 8000, buf = new ArrayBuffer(44 + n), v = new DataView(buf);
   const w = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
@@ -19,80 +45,105 @@ function silentWavUrl() {
   return URL.createObjectURL(new Blob([buf], { type: 'audio/wav' }));
 }
 function unlockIOS() {
-  try { if (navigator.audioSession) { navigator.audioSession.type = 'playback'; return; } } catch (e) { /* yok */ }
+  try { if (navigator.audioSession) { navigator.audioSession.type = 'playback'; return; } } catch (e) { /* desteklenmiyor */ }
   if (!silentEl) { silentEl = new Audio(silentWavUrl()); silentEl.loop = true; silentEl.setAttribute('playsinline', ''); }
   silentEl.play().catch(() => {});
 }
-/** Her dokunuşta çağrılabilir: ses motorunu oluşturur / askıdaysa sürdürür */
+
+/** Her dokunuşta çağrılabilir: motoru kurar, askıdaysa sürdürür */
 export function audioInit() {
   if (!on()) return;
   unlockIOS();
-  if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { AC = null; return; } }
+  if (!AC) {
+    try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { AC = null; return; }
+    const comp = AC.createDynamicsCompressor();
+    comp.threshold.value = -16; comp.knee.value = 12; comp.ratio.value = 4; comp.attack.value = 0.004; comp.release.value = 0.2;
+    master = AC.createGain(); master.gain.value = 0.9;
+    sfxBus = AC.createGain(); sfxBus.connect(comp); comp.connect(master); master.connect(AC.destination);
+    decodeAll();
+  }
   if (AC.state !== 'running') AC.resume().catch(() => {});
-  // iOS'ta context'i "açmak" için boş bir tampon çal
   try { const b = AC.createBuffer(1, 1, 22050), s = AC.createBufferSource(); s.buffer = b; s.connect(AC.destination); s.start(0); } catch (e) { /* */ }
-  ambient();
 }
-export function audioPause(hidden) { if (silentEl) hidden ? silentEl.pause() : (on() && silentEl.play().catch(() => {})); if (AC && !hidden && on()) AC.resume().catch(() => {}); }
-function tone(f, d, type = 'sine', v = 0.1, f2) {
-  if (!AC || !on()) return;
-  const t = AC.currentTime, o = AC.createOscillator(), g = AC.createGain();
-  o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d);
-  g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.001, t + d);
-  o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + d + 0.02);
+export function audioPause(hidden) {
+  if (silentEl) hidden ? silentEl.pause() : (on() && silentEl.play().catch(() => {}));
+  if (AC && on()) { if (hidden) AC.suspend().catch(() => {}); else AC.resume().catch(() => {}); }
+}
+
+/* ---------- Döngüler ---------- */
+function loop(name, gain) {
+  if (!BUF[name]) return null;
+  const s = AC.createBufferSource(); s.buffer = BUF[name]; s.loop = true;
+  const g = AC.createGain(); g.gain.value = gain;
+  s.connect(g); g.connect(sfxBus); s.start(0, Math.random() * BUF[name].duration);
+  return g;
+}
+function startLoops() {
+  if (loopsStarted || !AC) return;
+  loopsStarted = true;
+  ambGain = loop('ambient', on() ? 0.32 : 0);
+  idleGain = loop('engine_idle', 0);
+}
+/** Perondaki otobüs sayısına göre rölanti sesi */
+export function setIdleLevel(n) {
+  if (!idleGain || !AC) return;
+  idleGain.gain.setTargetAtTime(on() ? Math.min(0.3, n * 0.055) : 0, AC.currentTime, 0.4);
+}
+
+/* ---------- Efektler ---------- */
+function play(name, opts = {}) {
+  if (!AC || !on() || AC.state !== 'running') return false;
+  const b = BUF[name]; if (!b) return false;
+  const m = MIX[name] || { vol: 0.5, max: 2, gap: 0 }, now = AC.currentTime;
+  if ((playing[name] || 0) >= m.max || now - (lastAt[name] || -9) < m.gap) return true;
+  lastAt[name] = now; playing[name] = (playing[name] || 0) + 1;
+  const s = AC.createBufferSource(); s.buffer = b;
+  s.playbackRate.value = (opts.rate || 1) * (1 + (Math.random() * 2 - 1) * (opts.jitter ?? 0.04));
+  const g = AC.createGain(); g.gain.value = m.vol * (opts.vol ?? 1) * (0.9 + Math.random() * 0.1);
+  s.connect(g); g.connect(sfxBus); s.start(now + (opts.delay || 0));
+  s.onended = () => { playing[name]--; };
+  return true;
 }
 export function sfx(k) {
-  if (!AC || !on()) return;
-  switch (k) {
-    case 'click': tone(660, 0.05, 'square', 0.04); break;
-    case 'coin': tone(988, 0.07, 'square', 0.05); setTimeout(() => tone(1319, 0.12, 'square', 0.05), 60); break;
-    case 'build': [330, 494, 659].forEach((f, i) => setTimeout(() => tone(f, 0.14, 'triangle', 0.1), i * 85)); break;
-    case 'quest': [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => tone(f, 0.14, 'triangle', 0.09), i * 85)); break;
-    case 'level': [392, 523, 659, 784, 1047, 1319].forEach((f, i) => setTimeout(() => tone(f, 0.18, 'square', 0.06), i * 95)); break;
-    case 'err': tone(200, 0.16, 'sawtooth', 0.06, 120); break;
-    case 'horn': tone(392, 0.22, 'square', 0.035); tone(494, 0.22, 'square', 0.025); break;
-    case 'engine': tone(65, 0.8, 'sawtooth', 0.035, 130); break;
-    case 'chime': [659, 523, 784].forEach((f, i) => setTimeout(() => tone(f, 0.5, 'sine', 0.09), i * 330)); break;
-  }
+  const name = ALIAS[k] || k;
+  if (name === 'air_brake') { play('air_brake'); play('door', { delay: 0.45 }); return; }
+  if (!play(name)) fallback(name);
 }
-/** Terminal ortam uğultusu (filtrelenmiş gürültü) */
-function ambient() {
-  if (!AC || amb) return;
-  const len = AC.sampleRate * 2, buf = AC.createBuffer(1, len, AC.sampleRate), d = buf.getChannelData(0);
-  for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
-  const src = AC.createBufferSource(); src.buffer = buf; src.loop = true;
-  const fl = AC.createBiquadFilter(); fl.type = 'bandpass'; fl.frequency.value = 480; fl.Q.value = 0.6;
-  amb = AC.createGain(); amb.gain.value = on() ? 0.03 : 0;
-  src.connect(fl); fl.connect(amb); amb.connect(AC.destination); src.start();
+/** Dosyalar henüz yüklenmediyse basit sentez (yalnızca kısa arayüz sesleri) */
+function fallback(name) {
+  if (!AC || !on() || AC.state !== 'running') return;
+  const f = { click: [880, 0.05], coin: [1320, 0.12], err: [180, 0.2], ticket: [990, 0.08] }[name]; if (!f) return;
+  const o = AC.createOscillator(), g = AC.createGain(), t = AC.currentTime;
+  o.frequency.value = f[0]; g.gain.setValueAtTime(0.08, t); g.gain.exponentialRampToValueAtTime(0.001, t + f[1]);
+  o.connect(g); g.connect(sfxBus); o.start(t); o.stop(t + f[1]);
 }
-export function setSound(v) { G.S.set.sound = v ? 1 : 0; if (v) { audioInit(); sfx('coin'); } else if (silentEl) silentEl.pause(); if (amb) amb.gain.value = v ? 0.03 : 0; if (!v && window.speechSynthesis) speechSynthesis.cancel(); }
+export function setSound(v) {
+  G.S.set.sound = v ? 1 : 0;
+  if (v) { audioInit(); setTimeout(() => sfx('coin'), 120); }
+  else { if (silentEl) silentEl.pause(); if (window.speechSynthesis) speechSynthesis.cancel(); }
+  if (ambGain) ambGain.gain.value = v ? 0.32 : 0;
+  if (!v) setIdleLevel(0);
+}
 
-/** Açılışta otobüs motoru çalıştırma + gaz + korna */
+/** Açılış: motor marşı + korna */
 export function engineStart() {
-  if (!AC || !on()) return;
-  const t = AC.currentTime;
-  const o = AC.createOscillator(), o2 = AC.createOscillator(), lp = AC.createBiquadFilter(), g = AC.createGain(), lfo = AC.createOscillator(), lg = AC.createGain();
-  o.type = 'sawtooth'; o2.type = 'square'; lp.type = 'lowpass'; lp.frequency.value = 420; lfo.frequency.value = 9; lg.gain.value = 6;
-  lfo.connect(lg); lg.connect(o.frequency);
-  o.frequency.setValueAtTime(28, t); o.frequency.linearRampToValueAtTime(18, t + 0.5); o.frequency.linearRampToValueAtTime(52, t + 0.9);
-  o.frequency.linearRampToValueAtTime(120, t + 1.7); o.frequency.linearRampToValueAtTime(58, t + 2.6);
-  o2.frequency.setValueAtTime(14, t); o2.frequency.linearRampToValueAtTime(26, t + 0.9); o2.frequency.linearRampToValueAtTime(60, t + 1.7); o2.frequency.linearRampToValueAtTime(29, t + 2.6);
-  g.gain.setValueAtTime(0.001, t); g.gain.exponentialRampToValueAtTime(0.22, t + 0.15); g.gain.setValueAtTime(0.22, t + 3); g.gain.exponentialRampToValueAtTime(0.001, t + 4.2);
-  o.connect(lp); o2.connect(lp); lp.connect(g); g.connect(AC.destination);
-  [o, o2, lfo].forEach(x => { x.start(t); x.stop(t + 4.3); });
-  setTimeout(() => sfx('horn'), 3000);
+  const tryPlay = (n = 0) => {
+    if (BUF.engine_start && AC && AC.state === 'running') { play('engine_start', { jitter: 0 }); setTimeout(() => play('horn', { jitter: 0 }), 3300); }
+    else if (n < 30) setTimeout(() => tryPlay(n + 1), 100);     // dosya çözülürken kısa bekle
+  };
+  tryPlay();
 }
 
-/** Sesli kalkış anonsu (Anonsçu işe alınmışsa, en fazla 25 sn'de bir) */
+/** Sesli kalkış anonsu: gong + Türkçe konuşma (en fazla 25 sn'de bir) */
 export function anons(text) {
   if (!on() || !G.S.set.anons || !window.speechSynthesis) return;
   const now = Date.now(); if (now - lastAnons < 25000) return; lastAnons = now;
-  sfx('chime');
+  play('chime', { jitter: 0 });
   setTimeout(() => {
     try {
-      const u = new SpeechSynthesisUtterance(text); u.lang = 'tr-TR'; u.rate = 1; u.volume = 0.8;
-      const v = speechSynthesis.getVoices().find(x => x.lang && x.lang.startsWith('tr')); if (v) u.voice = v;
+      const u = new SpeechSynthesisUtterance(text); u.lang = 'tr-TR'; u.rate = 0.95; u.pitch = 1; u.volume = 0.9;
+      const v = speechSynthesis.getVoices().find(x => x.lang && x.lang.toLowerCase().startsWith('tr')); if (v) u.voice = v;
       speechSynthesis.speak(u);
     } catch (e) { /* desteklenmiyor */ }
-  }, 1000);
+  }, 1900);
 }

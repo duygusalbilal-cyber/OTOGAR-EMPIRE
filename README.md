@@ -30,6 +30,8 @@ css/style.css         Neon tema (yalnızca transform/opacity animasyonları)
 data/locations.json   81 il + 973 ilçe (ayrı veri dosyası)
 data/config.js        Denge ayarları: tesisler, personel, firmalar, otobüs tipleri
 assets/img/           İkon ve açılış görseli
+assets/sfx/           Ses efektleri (sentezle üretilmiş, telifsiz)
+tools/sfx_uret.py     Ses efektlerini yeniden üreten betik (numpy + scipy + ffmpeg)
 src/main.js           Açılış + requestAnimationFrame döngüsü
 src/state.js          Kayıt / yükleme
 src/data.js           Konum verisi ve türetilmiş alanlar

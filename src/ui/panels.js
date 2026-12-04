@@ -224,7 +224,7 @@ export function handleTap3D(pk) {
     const S = G.S;
     if (!S.booths[pk.i]) return openPanel('firma');
     const n = E.tapBooth(pk.i);
-    if (n) { sfx('coin'); const p = L.boothPos(pk.i); popAt(p.x, 4, p.z, `🎫 +${n} bilet`, 'blue'); }
+    if (n) { sfx('ticket'); const p = L.boothPos(pk.i); popAt(p.x, 4, p.z, `🎫 +${n} bilet`, 'blue'); }
     else toast(`🎫 ${E.firmOf(S.booths[pk.i]).ad} gişesinde kuyruk yok`);
   } else if (pk.type === 'bus' && pk.b) {
     const r = E.routeById(pk.b.r);

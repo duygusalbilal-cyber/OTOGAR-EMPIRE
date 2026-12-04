@@ -10,11 +10,11 @@ import { loadLocations, destOf } from './data.js';
 import { initMaterials } from './world/kit.js';
 import { W, initScene, initControls, pick, frameScene } from './world/scene.js';
 import * as B from './world/build.js';
-import { initAgents, updateAgents } from './world/agents.js';
+import { initAgents, updateAgents, dockedCount } from './world/agents.js';
 import { simStep, econSecond, offlineEarnings, firmOf, ST, F } from './economy.js';
 import { updateHUD, initPops, popAt, initOverlays, updateOverlays, toast, modal } from './ui/hud.js';
 import { initPanels, autoRefresh, handleTap3D, showOffline } from './ui/panels.js';
-import { audioInit, audioPause, engineStart, sfx, anons } from './audio.js';
+import { audioInit, audioPause, engineStart, sfx, anons, preloadAudio, setIdleLevel } from './audio.js';
 import { bus, fmt } from './utils.js';
 import { levelTitle } from './economy.js';
 import { FAC, FIRMS, STAFF } from '../data/config.js';
@@ -28,6 +28,7 @@ function progress(p, msg) { $('#loadBar').style.width = p + '%'; if (msg) $('#lo
 async function boot() {
   try {
     if (typeof THREE === 'undefined') throw new Error('3D kütüphanesi yüklenemedi. İnternet bağlantını kontrol et.');
+    preloadAudio();
     progress(15, 'Türkiye haritası yükleniyor…');
     await loadLocations();
     progress(40, 'Otogar inşa ediliyor…');
@@ -83,7 +84,7 @@ function wireEvents() {
   bus.on('routesChanged', () => B.drawBoard());
   bus.on('depart', d => { sfx('engine'); if (d.v > 0) { popAt(d.x, 4.5, d.z, '+' + fmt(d.v)); if (Math.random() < 0.5) setTimeout(() => sfx('coin'), 250); } });
   bus.on('dock', d => {
-    if (Math.random() < 0.3) sfx('horn');
+    sfx('brake'); if (Math.random() < 0.25) setTimeout(() => sfx('horn'), 700);
     if (ST('anonsci')) anons(`Sayın yolcularımız, ${firmOf(d.r.f).ad} firmasının ${destOf(d.r.d).ad} seferi, ${d.peron + 1} numaralı perondan hareket etmek üzeredir. İyi yolculuklar dileriz.`);
   });
   bus.on('cancel', () => { const n = performance.now(); if (n - cancelToastT > 8000) { cancelToastT = n; toast('🚫 Boş peron yok, bir sefer iptal oldu! Peron veya park alanı aç.'); } });
@@ -120,7 +121,7 @@ function frame(now) {
   // Seyrek işler
   hudT += dt; if (hudT > 0.25) { hudT = 0; updateHUD(); }
   boardT += dt; if (boardT > 1) { boardT = 0; B.drawBoard(); }
-  refT += dt; if (refT > 1) { refT = 0; autoRefresh(); }
+  refT += dt; if (refT > 1) { refT = 0; autoRefresh(); setIdleLevel(dockedCount()); }
   saveT += dt; if (saveT > 10) { saveT = 0; saveState(); }
   fpsN++; fpsT += dt; if (fpsT >= 0.5) { if (G.S.set.fps) $('#fpsEl').textContent = Math.round(fpsN / fpsT) + ' FPS'; fpsN = 0; fpsT = 0; }
   frameScene(dt, frameMs);

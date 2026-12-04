@@ -209,5 +209,6 @@ function updateBuses(dt) {
 }
 function isFirstParked(b) { for (const o of buses) { if (o.ph === 'park') return o === b; } return false; }
 export const activeBuses = () => buses.length;
+export const dockedCount = () => { let n = 0; for (const b of buses) if (b.ph === 'dock' || b.ph === 'park') n++; return n; };
 
 export function updateAgents(dt) { updatePax(dt); updateBuses(dt); }
